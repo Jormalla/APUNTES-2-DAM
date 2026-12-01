@@ -8,6 +8,26 @@
         sequence="10"
     />
     <menuitem
+        id="pokestore_menu_request"
+        name="Solicitudes"
+        parent="pokestore_menu_root"
+        sequence="11"
+    />
+    <menuitem
+        id="pokestore_menu_figure_request"
+        name="Solicitudes de figuras"
+        parent="pokestore_menu_request"
+        action="pokestore_request_action"
+        sequence="1"
+    />
+      <menuitem
+        id="pokestore_menu_request_channel"
+        name="Canales de entrada"
+        parent="pokestore_menu_request"
+        action="pokestore_request_channel_action"
+        sequence="2"
+    />
+    <menuitem
         id="pokestore_menu_collections"
         name="Colecciones"
         parent="pokestore_menu_catalog"

@@ -5,3 +5,7 @@ access_pokestore_collection_user_pokestore,pokestore.collection.user.pokestore,m
 acces_pokestore_collection_manager,pokestore.collection.manager,model_pokestore_collection,group_pokestore_manager,1,1,1,1
 access_pokestore_tag_user_pokestore,pokestore.tag.user.pokestore,model_pokestore_tag,group_pokestore_user,1,1,1,0
 acces_pokestore_tag_manager,pokestore.tag.manager,model_pokestore_tag,group_pokestore_manager,1,1,1,1
+access_pokestore_request_user_pokestore,pokestore.request.user.pokestore,model_pokestore_request,group_pokestore_user,1,1,1,0
+access_pokestore_request_manager,pokestore.request.manager,model_pokestore_request,group_pokestore_manager,1,1,1,1
+access_pokestore_request_channel_user_pokestore,pokestore.request.channel.user.pokestore,model_pokestore_request_channel,group_pokestore_user,1,1,1,0
+access_pokestore_request_channel_manager,pokestore.request.channel.manager,model_pokestore_request_channel,group_pokestore_manager,1,1,1,1

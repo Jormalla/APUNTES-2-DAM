@@ -12,10 +12,12 @@
         "views/pokestore_collection_views.xml",
         "views/pokestore_figure_views.xml",
         "views/pokestore_tag_views.xml",
-        "views/pokestore_menus.xml",
         "views/pokestore_res_partner_views.xml",
         "views/pokestore_sale_order_views.xml",
         "views/pokestore_crm_lead_views.xml",
+        "views/pokestore_request_views.xml",
+        "views/pokestore_request_channel_views.xml",
+        "views/pokestore_menus.xml"
     ],
 
     "demo": [
