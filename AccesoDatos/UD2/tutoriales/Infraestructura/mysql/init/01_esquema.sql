@@ -1,6 +1,7 @@
 USE ad_ud2;
 
 DROP PROCEDURE IF EXISTS contar_jugadores;
+DROP PROCEDURE IF EXISTS contar_clubes;
 DROP TABLE IF EXISTS fichaje;
 DROP TABLE IF EXISTS movimiento;
 DROP TABLE IF EXISTS jugador;
