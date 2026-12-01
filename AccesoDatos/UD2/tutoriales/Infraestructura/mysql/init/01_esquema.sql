@@ -63,3 +63,12 @@ BEGIN
   FROM jugador WHERE club_id = p_club_id;
 END //
 DELIMITER ;
+
+DELIMITER //
+CREATE PROCEDURE contar_clubes(IN p_ciudad INT, OUT p_total INT)
+BEGIN
+  SELECT COUNT(*) INTO p_total
+  FROM club
+  WHERE ciudad = p_ciudad;
+END //
+DELIMITER ;
