@@ -65,7 +65,7 @@ END //
 DELIMITER ;
 
 DELIMITER //
-CREATE PROCEDURE contar_clubes(IN p_ciudad INT, OUT p_total INT)
+CREATE PROCEDURE contar_clubes(IN p_ciudad VARCHAR(90), OUT p_total INT)
 BEGIN
   SELECT COUNT(*) INTO p_total
   FROM club

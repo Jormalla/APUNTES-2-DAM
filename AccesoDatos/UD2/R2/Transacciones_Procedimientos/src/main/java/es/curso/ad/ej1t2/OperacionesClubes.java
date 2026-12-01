@@ -210,14 +210,25 @@ public class OperacionesClubes {
             try (PreparedStatement sentencia = conexion.prepareStatement(presupuestoClubesEnCiudad)) {
                 sentencia.setString(1, ciudad);
                 try (ResultSet filas = sentencia.executeQuery()) {
-                        if (!filas.next()) {
-                            return new BigDecimal(0);
-                        } else {
-                            return filas.getBigDecimal("total");
+                        filas.next();
+                        if (filas.getBigDecimal("total") == null) {
+                            return BigDecimal.ZERO;
                         }
+                        return filas.getBigDecimal("total");
                     }
             }
         }
 
+    }
+
+        public int contarClubesPorCiudad(String ciudad) throws SQLException {
+        try (Connection conexion = Conexion.abrir();
+                CallableStatement sentencia = conexion.prepareCall(
+                        "{call contar_clubes(?, ?)}")) {
+            sentencia.setString(1, ciudad);
+            sentencia.registerOutParameter(2, Types.INTEGER);
+            sentencia.execute();
+            return sentencia.getInt(2);
+        }
     }
 }
