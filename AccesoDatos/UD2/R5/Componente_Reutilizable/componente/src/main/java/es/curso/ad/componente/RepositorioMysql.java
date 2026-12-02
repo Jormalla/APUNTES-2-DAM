@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class RepositorioMysql implements RepositorioClubes, RepositorioJugadores {
+public class RepositorioMysql implements RepositorioClubes, RepositorioJugadores, RepositorioMovimientoClub {
     private final String url;
     private final String usuario;
     private final String clave;
@@ -89,7 +89,7 @@ public class RepositorioMysql implements RepositorioClubes, RepositorioJugadores
         List<Jugador> resultado = new ArrayList<>();
 
         // Hace la query
-        String jugadoresEnClub = "SELECT id, nombre, dorsal, club_id FROM jugador WHERE club_id = ?";
+        String jugadoresEnClub = "SELECT id, nombre, dorsal, club_id FROM jugador WHERE club_id = ? ORDER BY dorsal ASC";
         try (Connection conexion = DriverManager.getConnection(url, usuario, clave);
                 PreparedStatement sentencia = conexion.prepareStatement(jugadoresEnClub)) {
             sentencia.setInt(1, clubId);
@@ -99,6 +99,45 @@ public class RepositorioMysql implements RepositorioClubes, RepositorioJugadores
                 }
             }
         }
+        return resultado;
+    }
+
+    private MovimientoClub construirMovimiento(ResultSet filas) throws SQLException {
+        String nombreCiudad = "SELECT nombre FROM club WHERE id = ?";
+        // CLUB ORIGEN
+        try (Connection conexion = DriverManager.getConnection(url, usuario, clave);
+                PreparedStatement sentencia = conexion.prepareStatement(nombreCiudad)) {
+            sentencia.setInt(1, filas.getInt("club_origen_id"));
+            try (ResultSet respuesta = sentencia.executeQuery()) {
+                if (respuesta.next()) {
+                    String clubOrigen = respuesta.getString("nombre");
+                } else {
+                    throw new SQLException("El club de origen no existe");
+                }
+            }
+        }
+
+        // CLUB DESTINO
+        try (Connection conexion = DriverManager.getConnection(url, usuario, clave);
+                PreparedStatement sentencia = conexion.prepareStatement(nombreCiudad)) {
+            sentencia.setInt(1, filas.getInt("club_destino_id"));
+            try (ResultSet respuesta = sentencia.executeQuery()) {
+                if (respuesta.next()) {
+                    String clubDestino = respuesta.getString("nombre");
+                } else {
+                    throw new SQLException("El club de destino no existe");
+                }
+            }
+        }
+
+        return new MovimientoClub(filas.getLong("id"), clubOrigen, clubDestino, );
+
+    }
+
+    @Override
+    public List<MovimientoClub> historialMovimientos(int clubId) throws SQLException {
+        List<MovimientoClub> resultado = new ArrayList<>();
+
         return resultado;
     }
 
