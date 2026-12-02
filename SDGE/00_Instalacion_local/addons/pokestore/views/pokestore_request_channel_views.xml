@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="pokestore_request_view_list" model="ir.ui.view">
+    <record id="pokestore_request_channel_view_list" model="ir.ui.view">
         <field name="name">pokestore.request.channel.list</field>
         <field name="model">pokestore.request.channel</field>
         <field name="arch" type="xml">
@@ -10,7 +10,7 @@
             </list>
         </field>
     </record>
-    <record id="pokestore_request_view_form" model="ir.ui.view">
+    <record id="pokestore_request_channel_view_form" model="ir.ui.view">
         <field name="name">pokestore.request.channel.form</field>
         <field name="model">pokestore.request.channel</field>
         <field name="arch" type="xml">
@@ -27,7 +27,7 @@
         </field>
     </record>
     <!-- NUEVA VISTA DE BÚSQUEDA -->
-    <record id="pokestore_request_view_search" model="ir.ui.view">
+    <record id="pokestore_request_channel_view_search" model="ir.ui.view">
         <field name="name">pokestore.request.channel.search</field>
         <field name="model">pokestore.request.channel</field>
         <field name="arch" type="xml">
