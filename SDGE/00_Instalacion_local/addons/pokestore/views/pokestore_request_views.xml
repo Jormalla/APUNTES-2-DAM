@@ -16,7 +16,7 @@
             </list>
         </field>
     </record>
-    <record id="pokestore_figure_view_form" model="ir.ui.view">
+    <record id="pokestore_request_view_form" model="ir.ui.view">
         <field name="name">pokestore.request.form</field>
         <field name="model">pokestore.request</field>
         <field name="arch" type="xml">
