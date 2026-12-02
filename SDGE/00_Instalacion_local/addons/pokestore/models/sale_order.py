@@ -3,7 +3,7 @@ class SaleOrder(models.Model):
     _inherit = "sale.order"
 
     embalaje_coleccionista = fields.Boolean(default=False, required=True)
-    instrucciones_empaquetado = fields.Char(String="Instrucciones de empaquetado")
+    instrucciones_empaquetado = fields.Char(string="Instrucciones de empaquetado")
     prioridad_preparacion = fields.Selection(
         [
             ("urgente", "Urgente"),

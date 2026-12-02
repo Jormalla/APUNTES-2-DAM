@@ -40,7 +40,7 @@ class PokeStoreFigure(models.Model):
     )
 
     # Campo calculado
-    stock_value = fields.Float(String="Valor en stock", compute="_compute_stock_value", store=True)
+    stock_value = fields.Float(string="Valor en stock", compute="_compute_stock_value", store=True)
     # ==============================================
     @api.depends("price", "stock")
     def _compute_stock_value(self):

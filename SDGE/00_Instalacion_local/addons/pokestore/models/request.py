@@ -50,18 +50,18 @@ class PokeStoreRequest(models.Model):
     )
 
     quantity = fields.Integer(
-        String="Cantidad",
+        string="Cantidad",
         default=1,
         required=True
     )
 
     unit_price = fields.Float(
-        String="Precio unitario estimado",
+        string="Precio unitario estimado",
         required = True
     )
 
     estimated_total = fields.Float(
-        String="Total estimado",
+        string="Total estimado",
         compute='_compute_estimated_total',
         store=True
     )

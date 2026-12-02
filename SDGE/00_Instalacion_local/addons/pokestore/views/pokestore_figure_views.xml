@@ -27,7 +27,7 @@
                             <field name="name"/>
                             <field name="pokemon"/>
                             <field name="collection_id"/>
-                            <field name="tag_ids" widget="many2many_tags" />
+                            <field name="tag_ids" widget="many2many_tags"/>
                         </group>
                         <group>
                             <field name="rarity"/>
