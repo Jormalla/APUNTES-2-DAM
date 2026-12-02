@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class RepositorioMysql implements RepositorioClubes {
+public class RepositorioMysql implements RepositorioClubes, RepositorioJugadores {
     private final String url;
     private final String usuario;
     private final String clave;
@@ -73,6 +73,29 @@ public class RepositorioMysql implements RepositorioClubes {
             try (ResultSet filas = sentencia.executeQuery()) {
                 while (filas.next()) {
                     resultado.add(construir(filas));
+                }
+            }
+        }
+        return resultado;
+    }
+
+    private Jugador construirJugador(ResultSet filas) throws SQLException {
+        return new Jugador(filas.getInt("id"),
+                filas.getString("nombre"), filas.getInt("dorsal"), filas.getInt("club_id"));
+    }
+
+    @Override
+    public List<Jugador> listarPlantilla(int clubId) throws SQLException {
+        List<Jugador> resultado = new ArrayList<>();
+
+        // Hace la query
+        String jugadoresEnClub = "SELECT id, nombre, dorsal, club_id FROM jugador WHERE club_id = ?";
+        try (Connection conexion = DriverManager.getConnection(url, usuario, clave);
+                PreparedStatement sentencia = conexion.prepareStatement(jugadoresEnClub)) {
+            sentencia.setInt(1, clubId);
+            try (ResultSet filas = sentencia.executeQuery()) {
+                while (filas.next()) {
+                    resultado.add(construirJugador(filas));
                 }
             }
         }

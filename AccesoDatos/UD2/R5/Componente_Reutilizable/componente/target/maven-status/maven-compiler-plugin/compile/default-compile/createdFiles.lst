@@ -1,3 +1,5 @@
 es\curso\ad\componente\Club.class
 es\curso\ad\componente\RepositorioClubes.class
 es\curso\ad\componente\RepositorioMysql.class
+es\curso\ad\componente\RepositorioJugadores.class
+es\curso\ad\componente\Jugador.class

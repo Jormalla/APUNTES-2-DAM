@@ -1,5 +1,7 @@
 package es.curso.ad.componente;
 
-public record Jugador () {
+import java.math.BigDecimal;
+
+public record Jugador (int id, String nombre, int dorsal, int idClub) {
     
 }
