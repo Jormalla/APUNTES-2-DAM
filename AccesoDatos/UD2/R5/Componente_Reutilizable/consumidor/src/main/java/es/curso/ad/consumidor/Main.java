@@ -55,6 +55,9 @@ public class Main {
             System.out.println("Id del club generado: " + idClub);
             System.out.println(repositorio.buscar(idClub));
 
+            System.out.println("========= EJERCICIO 3 PRUEBAS ========");
+            PruebasRepositorio.probarEjercicio2(repositorio);
+
         } catch (SQLException e) {
             System.err.println("Error del componente: " + e.getMessage());
         }
