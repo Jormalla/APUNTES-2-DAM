@@ -19,10 +19,11 @@ public class RepositorioMysql implements RepositorioJuguetes {
         return DriverManager.getConnection(url, usuario, clave);
     }
 
+    @Override
     public List<Juguete> juguetesDisponibles(int stockMinimo, BigDecimal precioMaximo) throws SQLException {
         // COMPROBACIONES
         if (stockMinimo < 1 || precioMaximo == null || !(precioMaximo.signum() > 0)) {
-            throw new SQLException("El stock debe ser mayor a 1 y el precio tiene que ser positivo no nulo.");
+            throw new SQLException("El stock mínimo debe ser al menos 1 y el precio máximo positivo y no nulo");
         }
 
         String consulta = "SELECT id, nombre, precio, stock, categoria_id FROM producto WHERE stock >= ? AND precio <= ? ORDER BY precio ASC, nombre";
@@ -40,12 +41,27 @@ public class RepositorioMysql implements RepositorioJuguetes {
     }
 
     // Método para leer un juguete
-    public Juguete leerJuguete(ResultSet filas) throws SQLException {
+    private Juguete leerJuguete(ResultSet filas) throws SQLException {
         return new Juguete(filas.getInt("id"), filas.getString("nombre"), filas.getBigDecimal("precio"),
                 filas.getInt("stock"), filas.getInt("categoria_id"));
     }
 
+    @Override
     public List<ResumenCategoria> resumenCategorias() throws SQLException {
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        String consulta = "SELECT c.id as id, c.nombre as nombre, Count(p.id) as total_juguetes FROM categoria c LEFT JOIN producto p ON p.categoria_id = c.id GROUP BY c.id ORDER BY c.nombre";
+        List<ResumenCategoria> resumenes = new ArrayList<>();
+        try (Connection conexion = abrir();
+                PreparedStatement sentencia = conexion.prepareStatement(consulta);
+                ResultSet filas = sentencia.executeQuery()) {
+            while (filas.next()) {
+                resumenes.add(leerResumen(filas));
+            }
+        }
+
+        return resumenes;
+    }
+
+    private ResumenCategoria leerResumen(ResultSet filas) throws SQLException {
+        return new ResumenCategoria(filas.getInt("id"), filas.getString("nombre"), filas.getInt("total_juguetes"));
     }
 }
