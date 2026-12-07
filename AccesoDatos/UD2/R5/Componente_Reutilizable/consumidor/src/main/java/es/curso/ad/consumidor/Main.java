@@ -1,5 +1,6 @@
 package es.curso.ad.consumidor;
 
+import es.curso.ad.componente.AltaJugador;
 import es.curso.ad.componente.Club;
 import es.curso.ad.componente.Jugador;
 import es.curso.ad.componente.MovimientoClub;
@@ -8,6 +9,9 @@ import es.curso.ad.componente.RepositorioMysql;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
@@ -37,6 +41,19 @@ public class Main {
                     System.out.println(movimiento);
                 }
             }
+
+            System.out.println("======== EJERCICIO 2 ========");
+            AltaJugador jugadorNuevo1 = new AltaJugador("Eric Munrai", 12);
+            AltaJugador jugadorNuevo2 = new AltaJugador("Benito Camela", 5);
+            AltaJugador jugadorNuevo3 = new AltaJugador("Cristiano Islámico", 7);
+
+            List<AltaJugador> plantilla = new ArrayList<>(Arrays.asList(jugadorNuevo1, jugadorNuevo2, jugadorNuevo3));
+
+            int idClub = repositorio.registrarClubConPlantilla("Equipo Microsoft", "Vice City",
+                    BigDecimal.valueOf(10000),
+                    plantilla);
+            System.out.println("Id del club generado: " + idClub);
+            System.out.println(repositorio.buscar(idClub));
 
         } catch (SQLException e) {
             System.err.println("Error del componente: " + e.getMessage());

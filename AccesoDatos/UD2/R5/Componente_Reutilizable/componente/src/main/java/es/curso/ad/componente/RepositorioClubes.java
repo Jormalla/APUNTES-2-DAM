@@ -11,4 +11,7 @@ public interface RepositorioClubes {
     Optional<Club> buscar(int id) throws SQLException;
 
     List<Club> clubesPorPresupuesto(BigDecimal minimo, BigDecimal maximo) throws SQLException;
+
+    int registrarClubConPlantilla(String nombre, String ciudad, BigDecimal presupuesto, List<AltaJugador> plantilla)
+            throws SQLException;
 }

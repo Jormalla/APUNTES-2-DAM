@@ -136,4 +136,81 @@ public class RepositorioMysql implements RepositorioClubes, RepositorioJugadores
         return resultado;
     }
 
+    @Override
+    public int registrarClubConPlantilla(String nombre, String ciudad, BigDecimal presupuesto,
+            List<AltaJugador> plantilla) throws SQLException {
+        // Control errores
+        if (nombre == null || nombre.isBlank()) {
+            throw new SQLException("El nombre del club no puede estar vacío");
+        }
+        if (ciudad == null || ciudad.isBlank()) {
+            throw new SQLException("La ciudad no puede estar vacía");
+        }
+        if (presupuesto == null || presupuesto.signum() < 0
+                || presupuesto.stripTrailingZeros().scale() > 2) {
+            throw new SQLException(
+                    "El presupuesto debe ser no negativo y tener como máximo 2 decimales");
+        }
+        if (plantilla == null || plantilla.isEmpty()) {
+            throw new SQLException("La plantilla no puede ser nula ni estar vacía");
+        }
+        for (AltaJugador j : plantilla) {
+            if (j == null) {
+                throw new SQLException("La plantilla no puede contener jugadores nulos");
+            }
+            if (j.nombre() == null || j.nombre().isBlank()) {
+                throw new SQLException("El nombre de un jugador no puede estar vacío");
+            }
+            if (j.dorsal() <= 0) {
+                throw new SQLException("El dorsal debe ser positivo");
+            }
+        }
+        String insertClub = "INSERT INTO club (nombre, ciudad, presupuesto) VALUES (?, ?, ?)";
+        String selectId = "SELECT id FROM club WHERE nombre = ?";
+        String insertJugador = "INSERT INTO jugador (nombre, dorsal, club_id) VALUES (?, ?, ?)";
+
+        try (Connection conexion = DriverManager.getConnection(url, usuario, clave)) {
+            conexion.setAutoCommit(false);
+            try {
+                // 1. Inserta el club
+                try (PreparedStatement stClub = conexion.prepareStatement(insertClub)) {
+                    stClub.setString(1, nombre);
+                    stClub.setString(2, ciudad);
+                    stClub.setBigDecimal(3, presupuesto);
+                    stClub.executeUpdate();
+                }
+
+                // 2. Recupera su ID
+                int clubId;
+                try (PreparedStatement stId = conexion.prepareStatement(selectId)) {
+                    stId.setString(1, nombre);
+                    try (ResultSet filas = stId.executeQuery()) {
+                        if (!filas.next()) {
+                            throw new SQLException("No se obtuvo el ID generado del club");
+                        }
+                        clubId = filas.getInt("id");
+                    }
+                }
+
+                // 3. Inserta cada jugador con ese club_id
+                try (PreparedStatement stJugador = conexion.prepareStatement(insertJugador)) {
+                    for (AltaJugador j : plantilla) {
+                        stJugador.setString(1, j.nombre());
+                        stJugador.setInt(2, j.dorsal());
+                        stJugador.setInt(3, clubId);
+                        stJugador.executeUpdate();
+                    }
+                }
+
+                // 4. Todo correcto: un único commit
+                conexion.commit();
+                return clubId;
+
+            } catch (SQLException e) {
+                conexion.rollback();
+                throw e;
+            }
+        }
+    }
+
 }
