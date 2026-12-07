@@ -30,9 +30,14 @@ public class Main {
             }
 
             System.out.println("========= EJERCICIO 1 HISTORIAL MOVIMIENTOS =========");
-            for (MovimientoClub movimiento : repositorio.historialMovimientos(1)) {
-                System.out.println(movimiento);
+            if (repositorio.historialMovimientos(1).isEmpty()) {
+                System.out.println("No hay movimientos");
+            } else {
+                for (MovimientoClub movimiento : repositorio.historialMovimientos(1)) {
+                    System.out.println(movimiento);
+                }
             }
+
         } catch (SQLException e) {
             System.err.println("Error del componente: " + e.getMessage());
         }
