@@ -50,6 +50,10 @@ public class RepositorioMysql implements RepositorioMercadillo {
 
     @Override
     public boolean retirarArticulo(int articuloId) throws SQLException {
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        String retira = "UPDATE articulo SET disponible = false WHERE id = ? AND disponible = true";
+        try (Connection conexion = abrir(); PreparedStatement sentencia = conexion.prepareStatement(retira)) {
+            sentencia.setInt(1, articuloId);
+            return sentencia.executeUpdate() > 0;
+        }
     }
 }
