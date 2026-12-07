@@ -103,41 +103,36 @@ public class RepositorioMysql implements RepositorioClubes, RepositorioJugadores
     }
 
     private MovimientoClub construirMovimiento(ResultSet filas) throws SQLException {
-        String nombreCiudad = "SELECT nombre FROM club WHERE id = ?";
-        // CLUB ORIGEN
-        try (Connection conexion = DriverManager.getConnection(url, usuario, clave);
-                PreparedStatement sentencia = conexion.prepareStatement(nombreCiudad)) {
-            sentencia.setInt(1, filas.getInt("club_origen_id"));
-            try (ResultSet respuesta = sentencia.executeQuery()) {
-                if (respuesta.next()) {
-                    String clubOrigen = respuesta.getString("nombre");
-                } else {
-                    throw new SQLException("El club de origen no existe");
-                }
-            }
-        }
-
-        // CLUB DESTINO
-        try (Connection conexion = DriverManager.getConnection(url, usuario, clave);
-                PreparedStatement sentencia = conexion.prepareStatement(nombreCiudad)) {
-            sentencia.setInt(1, filas.getInt("club_destino_id"));
-            try (ResultSet respuesta = sentencia.executeQuery()) {
-                if (respuesta.next()) {
-                    String clubDestino = respuesta.getString("nombre");
-                } else {
-                    throw new SQLException("El club de destino no existe");
-                }
-            }
-        }
-
-        return new MovimientoClub(filas.getLong("id"), clubOrigen, clubDestino, );
-
+        return new MovimientoClub(
+                filas.getLong("id"),
+                filas.getString("origen"),
+                filas.getString("destino"),
+                filas.getBigDecimal("importe"));
     }
 
     @Override
     public List<MovimientoClub> historialMovimientos(int clubId) throws SQLException {
         List<MovimientoClub> resultado = new ArrayList<>();
 
+        String sql = """
+                SELECT m.id, co.nombre AS origen, cd.nombre AS destino, m.importe
+                FROM movimiento m
+                JOIN club co ON co.id = m.club_origen_id
+                JOIN club cd ON cd.id = m.club_destino_id
+                WHERE m.club_origen_id = ? OR m.club_destino_id = ?
+                ORDER BY m.fecha DESC, m.id DESC
+                """;
+
+        try (Connection conexion = DriverManager.getConnection(url, usuario, clave);
+                PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+            sentencia.setInt(1, clubId);
+            sentencia.setInt(2, clubId);
+            try (ResultSet filas = sentencia.executeQuery()) {
+                while (filas.next()) {
+                    resultado.add(construirMovimiento(filas));
+                }
+            }
+        }
         return resultado;
     }
 
