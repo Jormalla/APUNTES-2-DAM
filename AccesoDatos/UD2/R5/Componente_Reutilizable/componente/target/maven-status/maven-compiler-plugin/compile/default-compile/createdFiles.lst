@@ -3,5 +3,6 @@ es\curso\ad\componente\RepositorioClubes.class
 es\curso\ad\componente\RepositorioMysql.class
 es\curso\ad\componente\MovimientoClub.class
 es\curso\ad\componente\RepositorioJugadores.class
+es\curso\ad\componente\AltaJugador.class
 es\curso\ad\componente\RepositorioMovimientoClub.class
 es\curso\ad\componente\Jugador.class
