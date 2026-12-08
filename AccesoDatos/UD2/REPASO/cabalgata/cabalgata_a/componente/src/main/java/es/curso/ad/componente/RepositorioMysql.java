@@ -47,6 +47,19 @@ public class RepositorioMysql implements RepositorioCabalgata {
 
     @Override
     public List<Carroza> carrozasSinVoluntarios() throws SQLException {
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        String consulta = "SELECT c.id AS id, c.nombre AS nombre FROM carroza c LEFT JOIN voluntario v ON v.carroza_id = c.id WHERE v.id is NULL ORDER BY c.nombre";
+        List<Carroza> carrozas = new ArrayList<>();
+        try (Connection conexion = abrir();
+                PreparedStatement sentencia = conexion.prepareStatement(consulta);
+                ResultSet filas = sentencia.executeQuery()) {
+            while (filas.next()) {
+                carrozas.add(leerCarroza(filas));
+            }
+        }
+        return carrozas;
+    }
+
+    private Carroza leerCarroza(ResultSet filas) throws SQLException {
+        return new Carroza(filas.getInt("id"), filas.getString("nombre"));
     }
 }

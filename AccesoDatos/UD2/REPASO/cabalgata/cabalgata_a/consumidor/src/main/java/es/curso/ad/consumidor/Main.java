@@ -3,6 +3,7 @@ package es.curso.ad.consumidor;
 import java.sql.*;
 import java.util.*;
 
+import es.curso.ad.componente.Carroza;
 import es.curso.ad.componente.RepositorioCabalgata;
 import es.curso.ad.componente.RepositorioMysql;
 import es.curso.ad.componente.VoluntarioTurno;
@@ -30,7 +31,25 @@ public class Main {
             System.out.println();
             System.out.println("=========== VOLUNTARIOS TURNOS TARDE ============");
             imprimirVoluntarios("TARDE");
-
+            System.out.println("=========== CARROZAS SIN VOLUNTARIOS ============");
+            List<Carroza> carrozas = repo.carrozasSinVoluntarios();
+            System.out.println("Carrozas sin voluntarios: " + carrozas.size());
+            boolean baltasar = false;
+            boolean nieve = false;
+            for (Carroza carroza : carrozas) {
+                System.out.println(carroza);
+                if (carroza.nombre().equals("Baltasar")) {
+                    baltasar = true;
+                }
+                if (carroza.nombre().equals("Nieve")) {
+                    nieve = true;
+                }
+            }
+            if (baltasar && nieve) {
+                System.out.println("Baltasar y Nieve APARECEN, todo está correcto");
+            } else {
+                System.err.println("Revisa la consulta, no aparece Baltasar y Nieve");
+            }
         } catch (SQLException e) {
             System.err.println("SQL ERROR: " + e.getMessage());
         }
