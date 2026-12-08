@@ -10,18 +10,18 @@ public class RegaloDao {
     }
 
     public int crearRegalo(String nombre, BigDecimal peso) throws SQLException {
-        if (nombre.isBlank() || nombre == null) {
+        if (nombre == null || nombre.isBlank()) {
             throw new SQLException("El nombre no debe estar vacío");
         }
         if (peso == null || !(peso.signum() > 0) || peso.scale() > 2) {
             throw new SQLException("El peso debe ser positivo y con un máximo de 2 decimales");
         }
 
-        String creaRegao = "INSERT INTO regalo (id,nombre) VALUES (?, ?)";
+        String creaRegao = "INSERT INTO regalo (nombre, peso) VALUES (?, ?)";
         try (Connection conexion = abrir();
                 PreparedStatement subida = conexion.prepareStatement(creaRegao, Statement.RETURN_GENERATED_KEYS)) {
             subida.setString(1, nombre);
-            subida.setBigDecimal(1, peso);
+            subida.setBigDecimal(2, peso);
             subida.executeUpdate();
             try (ResultSet filas = subida.getGeneratedKeys()) {
                 if (filas.next()) {
@@ -37,7 +37,21 @@ public class RegaloDao {
     }
 
     public Optional<Regalo> buscarRegalo(int id) throws SQLException {
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        String sql = "SELECT id, nombre, peso FROM regalo WHERE id = ?";
+        try (Connection conexion = Conexion.abrir();
+                PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+            sentencia.setInt(1, id);
+            try (ResultSet filas = sentencia.executeQuery()) {
+                if (filas.next()) {
+                    return Optional.of(leerRegalo(filas));
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    private Regalo leerRegalo(ResultSet filas) throws SQLException {
+        return new Regalo(filas.getInt("id"), filas.getString("nombre"), filas.getBigDecimal("peso"));
     }
 
     public boolean cambiarPeso(int id, BigDecimal peso) throws SQLException {
