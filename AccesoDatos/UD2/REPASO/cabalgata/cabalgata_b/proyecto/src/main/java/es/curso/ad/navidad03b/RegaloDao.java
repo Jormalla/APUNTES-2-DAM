@@ -33,7 +33,17 @@ public class RegaloDao {
     }
 
     public List<Regalo> listarRegalos() throws SQLException {
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        String consulta = "SELECT id, nombre, peso FROM regalo ORDER BY id";
+        List<Regalo> regalos = new ArrayList<>();
+        try (Connection conexion = abrir();
+                PreparedStatement sentencia = conexion.prepareStatement(consulta);
+                ResultSet filas = sentencia.executeQuery()) {
+            while (filas.next()) {
+                regalos.add(leerRegalo(filas));
+            }
+
+        }
+        return regalos;
     }
 
     public Optional<Regalo> buscarRegalo(int id) throws SQLException {
