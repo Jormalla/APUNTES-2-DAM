@@ -202,3 +202,11 @@ INSERT INTO traslado (id,regalo_id,origen_id,destino_id,unidades,fecha,motivo,re
  ON DUPLICATE KEY UPDATE id=id;
 
 GRANT ALL PRIVILEGES ON navidad_modelo_03.* TO 'ad_user'@'%';
+
+DELIMITER //
+CREATE PROCEDURE total_unidades_almacen(IN p_almacen_id INT, OUT p_total INT)
+BEGIN
+  SELECT COALESCE(SUM(unidades), 0) INTO p_total
+  FROM existencia WHERE almacen_id = p_almacen_id;
+END //
+DELIMITER ;

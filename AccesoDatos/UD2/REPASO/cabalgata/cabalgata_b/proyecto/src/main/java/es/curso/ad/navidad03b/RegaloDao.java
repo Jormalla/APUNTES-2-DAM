@@ -120,13 +120,13 @@ public class RegaloDao {
                     sentenciaSumar.setInt(1, unidades);
                     sentenciaSumar.setInt(2, regaloId);
                     sentenciaSumar.setInt(3, destinoId);
-                    if (st.executeUpdate() != 1)
+                    if (sentenciaSumar.executeUpdate() != 1)
                         throw new SQLException("No existe fila de destino");
                 }
 
                 int id;
                 String registrar = "INSERT INTO traslado(regalo_id, origen_id, destino_id, unidades) VALUES(?, ?, ?, ?)";
-                try (prepareStatement sentenciaRegistrarMovimiento = conexion.prepareStatement(registrar,
+                try (PreparedStatement sentenciaRegistrarMovimiento = conexion.prepareStatement(registrar,
                         Statement.RETURN_GENERATED_KEYS)) {
                     sentenciaRegistrarMovimiento.setInt(1, regaloId);
                     sentenciaRegistrarMovimiento.setInt(2, origenId);
@@ -172,6 +172,12 @@ public class RegaloDao {
     }
 
     public int totalUnidadesAlmacen(int almacenId) throws SQLException {
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        String consulta = "{call total_unidades_almacen(?, ?)}";
+        try (Connection conexion = abrir(); CallableStatement sentencia = conexion.prepareCall(consulta)) {
+            sentencia.setInt(1, almacenId);
+            sentencia.registerOutParameter(2, Types.INTEGER);
+            sentencia.execute();
+            return sentencia.getInt(2);
+        }
     }
 }
