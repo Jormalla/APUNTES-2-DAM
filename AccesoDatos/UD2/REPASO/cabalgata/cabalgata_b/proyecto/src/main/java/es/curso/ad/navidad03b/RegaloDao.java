@@ -98,15 +98,77 @@ public class RegaloDao {
     }
 
     public int trasladarRegalos(int regaloId, int origenId, int destinoId, int unidades) throws SQLException {
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        if (unidades <= 0 || origenId == destinoId)
+            throw new SQLException("Unidades inválidas o almacenes iguales");
+
+        try (Connection conexion = abrir()) {
+            conexion.setAutoCommit(false);
+            try {
+                String restaUnidades = "UPDATE existencia SET unidades = unidades - ? WHERE regalo_id = ? AND almacen_id = ? AND unidades >= ?";
+                try (PreparedStatement sentenciaRestar = conexion.prepareStatement(restaUnidades)) {
+                    sentenciaRestar.setInt(1, unidades);
+                    sentenciaRestar.setInt(2, regaloId);
+                    sentenciaRestar.setInt(3, origenId);
+                    sentenciaRestar.setInt(4, unidades);
+
+                    if (sentenciaRestar.executeUpdate() != 1)
+                        throw new SQLException("Existencias insuficientes o almacen y/o regalo inexistentes");
+                }
+
+                String sumarUnidades = "UPDATE existencia SET unidades = unidades + ? WHERE regalo_id = ? AND almacen_id = ?";
+                try (PreparedStatement sentenciaSumar = conexion.prepareStatement(sumarUnidades)) {
+                    sentenciaSumar.setInt(1, unidades);
+                    sentenciaSumar.setInt(2, regaloId);
+                    sentenciaSumar.setInt(3, destinoId);
+                    if (st.executeUpdate() != 1)
+                        throw new SQLException("No existe fila de destino");
+                }
+
+                int id;
+                String registrar = "INSERT INTO traslado(regalo_id, origen_id, destino_id, unidades) VALUES(?, ?, ?, ?)";
+                try (prepareStatement sentenciaRegistrarMovimiento = conexion.prepareStatement(registrar,
+                        Statement.RETURN_GENERATED_KEYS)) {
+                    sentenciaRegistrarMovimiento.setInt(1, regaloId);
+                    sentenciaRegistrarMovimiento.setInt(2, origenId);
+                    sentenciaRegistrarMovimiento.setInt(3, destinoId);
+                    sentenciaRegistrarMovimiento.setInt(4, unidades);
+                    sentenciaRegistrarMovimiento.executeUpdate();
+                    try (ResultSet filas = sentenciaRegistrarMovimiento.getGeneratedKeys()) {
+                        if (!filas.next())
+                            throw new SQLException("No se ha generado el ID");
+                        id = filas.getInt(1);
+                    }
+                }
+                conexion.commit();
+                return id;
+
+            } catch (SQLException e) {
+                conexion.rollback();
+                throw e;
+            }
+        }
     }
 
     public Optional<Integer> consultarExistencia(int regaloId, int almacenId) throws SQLException {
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        String sql = "SELECT unidades FROM existencia WHERE regalo_id = ? AND almacen_id = ?";
+        try (Connection con = abrir(); PreparedStatement st = con.prepareStatement(sql)) {
+            st.setInt(1, regaloId);
+            st.setInt(2, almacenId);
+            try (ResultSet rs = st.executeQuery()) {
+                if (rs.next())
+                    return Optional.of(rs.getInt("unidades"));
+                return Optional.empty();
+            }
+        }
     }
 
     public int contarTraslados() throws SQLException {
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        try (Connection con = abrir();
+                PreparedStatement st = con.prepareStatement("SELECT COUNT(*) FROM traslado");
+                ResultSet rs = st.executeQuery()) {
+            rs.next();
+            return rs.getInt(1);
+        }
     }
 
     public int totalUnidadesAlmacen(int almacenId) throws SQLException {
