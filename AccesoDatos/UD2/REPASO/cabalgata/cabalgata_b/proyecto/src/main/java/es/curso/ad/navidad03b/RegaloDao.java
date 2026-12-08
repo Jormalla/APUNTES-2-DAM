@@ -65,11 +65,36 @@ public class RegaloDao {
     }
 
     public boolean cambiarPeso(int id, BigDecimal peso) throws SQLException {
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        if (peso == null || peso.signum() <= 0 || peso.scale() > 2)
+            throw new SQLException("Peso inválido");
+        String sql = "UPDATE regalo SET peso = ? WHERE id = ?";
+        try (Connection conexion = abrir(); PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+            sentencia.setBigDecimal(1, peso);
+            sentencia.setInt(2, id);
+            return sentencia.executeUpdate() == 1;
+        }
     }
 
     public boolean borrarRegalo(int id) throws SQLException {
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        String sql = "SELECT referencia FROM regalo WHERE id = ?";
+        try (Connection conexion = abrir();
+                PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+            sentencia.setInt(1, id);
+            try (ResultSet filas = sentencia.executeQuery()) {
+                if (filas.next()) {
+                    String referencia = filas.getString("referencia");
+                    if (referencia != null && !referencia.isBlank()) {
+                        throw new SQLException("No se puede borrar un regalo con referencia");
+                    }
+                }
+            }
+
+            String borrar = "DELETE FROM regalo WHERE id = ?";
+            try (PreparedStatement sentenciaBorrar = conexion.prepareStatement(borrar)) {
+                sentenciaBorrar.setInt(1, id);
+                return sentenciaBorrar.executeUpdate() == 1;
+            }
+        }
     }
 
     public int trasladarRegalos(int regaloId, int origenId, int destinoId, int unidades) throws SQLException {
