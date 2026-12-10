@@ -64,6 +64,12 @@
                 />
             </search>
             <search string="Buscar menus">
+                <field name="name"/>
+                <field name="kebab_kind" />
+                <field name="kebab_main_id" />
+                <field name="kebab_side_id" />
+                <field name="kebab_drink_id" />
+                <field name="kebab_savings" />
                 <filter
                     name="menu"
                     string="Menu"
