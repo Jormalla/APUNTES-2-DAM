@@ -1,4 +1,81 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Herencia de producto y acciones del catálogo. -->
+    <record id="kebab_shop_product_template_view_form" model="ir.ui.view">
+        <field name="name">kebab.shop.product.template.form</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="KebabShop" name="kebabShop">
+                    <group>
+                        <field name="name"/>
+                        <field name="kebab_kind" />
+                    </group>
+                    <group string="Composición del menú" invisible="kebab_kind != 'menu'">
+                        <field name="kebab_main_id" required="kebab_kind == 'menu'" />
+                        <field name="kebab_side_id" required="kebab_kind == 'menu'" />
+                        <field name="kebab_drink_id" required="kebab_kind == 'menu'" />
+                        <field name="kebab_savings" />
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <!-- Lista: -->
+    <record id="kebab_shop_product_template_view_list" model="ir.ui.view">
+        <field name="name">kebab.shop.product.template.list</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view" />
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="kebab_kind" />
+                <field name="kebab_main_id" />
+                <field name="kebab_side_id" />
+                <field name="kebab_drink_id" />
+                <field name="kebab_savings" />
+            </list>
+        </field>
+    </record>
+    <!-- Búsqueda, filtros -->
+     <record id="kebab_shop_product_template_view_search" model="ir.ui.view">
+        <field name="name">kebab.shop.product.template.search</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view" />
+        <field name="arch" type="xml">
+            <search string="Buscar productos">
+                <field name="name"/>
+                <field name="kebab_kind" />
+                <filter
+                    name="main"
+                    string="Plato"
+                    domain="[('kebab_kind', '=', 'main')]"
+                />
+                 <filter
+                    name="side"
+                    string="Acompañamiento"
+                    domain="[('kebab_kind', '=', 'side')]"
+                />
+                 <filter
+                    name="drink"
+                    string="Bebida"
+                    domain="[('kebab_kind', '=', 'drink')]"
+                />
+            </search>
+            <search string="Buscar menus">
+                <filter
+                    name="menu"
+                    string="Menu"
+                    domain="[('kebab_kind', '=', 'menu')]"
+                />
+            </search>
+        </field>
+    </record>
+    <!-- Actions -->
+    <record id="kebab_shop_product_template_action" model="ir.actions.act_window">
+        <field name="name">Ventas kebab shop</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
 </odoo>
