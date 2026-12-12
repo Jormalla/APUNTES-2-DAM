@@ -17,14 +17,14 @@
 
     <record id="demo_order_pending_line_1" model="kebab.order.line">
         <field name="order_id" ref="demo_order_pending" />
-        <field name="product_id" eval="obj().env.ref('kebab_shop.product_menu_kebab').product_variant_id.id" />
+        <field name="product_id" search="[('product_tmpl_id', '=', ref('kebab_shop.product_menu_kebab'))]" />
         <field name="quantity">2</field>
         <field name="unit_price">8.00</field>
     </record>
 
     <record id="demo_order_pending_line_2" model="kebab.order.line">
         <field name="order_id" ref="demo_order_pending" />
-        <field name="product_id" eval="obj().env.ref('kebab_shop.product_durum_pollo').product_variant_id.id" />
+        <field name="product_id" search="[('product_tmpl_id', '=', ref('kebab_shop.product_durum_pollo'))]" />
         <field name="quantity">1</field>
         <field name="unit_price">6.50</field>
     </record>
@@ -40,14 +40,14 @@
 
     <record id="demo_order_preparing_line_1" model="kebab.order.line">
         <field name="order_id" ref="demo_order_preparing" />
-        <field name="product_id" eval="obj().env.ref('kebab_shop.product_menu_durum').product_variant_id.id" />
+        <field name="product_id" search="[('product_tmpl_id', '=', ref('kebab_shop.product_menu_durum'))]" />
         <field name="quantity">1</field>
         <field name="unit_price">9.00</field>
     </record>
 
     <record id="demo_order_preparing_line_2" model="kebab.order.line">
         <field name="order_id" ref="demo_order_preparing" />
-        <field name="product_id" eval="obj().env.ref('kebab_shop.product_refresco').product_variant_id.id" />
+        <field name="product_id" search="[('product_tmpl_id', '=', ref('kebab_shop.product_refresco'))]" />
         <field name="quantity">2</field>
         <field name="unit_price">1.50</field>
     </record>
