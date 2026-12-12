@@ -1,4 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Herencia del formulario de contactos. -->
+
+    <record id="kebab_shop_res_partner_view_form" model="ir.ui.view">
+        <field name="name">kebab.shop.res.partner.form</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Kebab Shop" name="kebab_shop"
+                    groups="kebab_shop.group_kebab_employee">
+                    <field name="kebab_order_ids" readonly="1">
+                        <list create="0" edit="0" delete="0">
+                            <field name="name" />
+                            <field name="pickup_at" />
+                            <field name="state" />
+                            <field name="amount_total" />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
 </odoo>

@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Herencia del formulario de presupuestos. -->
+
+    <record id="kebab_shop_sale_order_view_form" model="ir.ui.view">
+        <field name="name">kebab.shop.sale.order.form</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="kebab_order_id" readonly="1"
+                    invisible="not kebab_order_id"
+                    groups="kebab_shop.group_kebab_employee" />
+            </xpath>
+        </field>
+    </record>
+
 </odoo>

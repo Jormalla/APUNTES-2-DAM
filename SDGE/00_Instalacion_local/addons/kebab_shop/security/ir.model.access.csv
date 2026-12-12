@@ -1,1 +1,5 @@
-id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_kebab_order_employee,kebab.order empleado,model_kebab_order,group_kebab_employee,1,1,1,0
+access_kebab_order_manager,kebab.order responsable,model_kebab_order,group_kebab_manager,1,1,1,1
+access_kebab_order_line_employee,kebab.order.line empleado,model_kebab_order_line,group_kebab_employee,1,1,1,1
+access_kebab_order_line_manager,kebab.order.line responsable,model_kebab_order_line,group_kebab_manager,1,1,1,1

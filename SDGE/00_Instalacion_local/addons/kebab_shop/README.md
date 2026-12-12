@@ -1,23 +1,22 @@
-# Kebab Shop — módulo base
+# Kebab Shop (kebab_shop)
 
-Addon inicial para Odoo 18 Community. Los archivos están creados y los imports conectados. No contiene modelos, campos, vistas, permisos ni datos resueltos.
+Addon de Odoo 18 Community para Kebab Alhambra: carta, menús, encargos de
+recogida y presupuestos de grupo en Ventas.
 
-Copia la carpeta `kebab_shop` directamente en `addons/`. Instala el módulo desde Aplicaciones o actualízalo si ya está instalado. No aparecerá un menú propio hasta que desarrolles las vistas y acciones.
+## Instalación
 
-Al completar cada archivo, incorpora su ruta en `data` o `demo` del manifiesto según corresponda. Carga los grupos y ACL antes de las vistas; define las acciones antes de los menús que las referencian. Los XML están vacíos y el CSV contiene solo la cabecera.
+    odoo -d TU_BASE -i kebab_shop        # primera vez
+    odoo -d TU_BASE -u kebab_shop        # actualizar
 
-Para actualizar el módulo en el entorno Docker del aula (servicio `web`, base `aulatec`):
+## Grupos
 
-```bash
-bash actualizar_pokestore.sh aulatec kebab_shop
-```
+- **Empleado Kebab**: ve y gestiona solo sus encargos; no puede borrar encargos.
+- **Responsable Kebab**: ve y gestiona todos; puede borrar. El administrador lo recibe al instalar.
 
-Si no dispones de ese script, para el servicio y actualiza con:
+## Estructura
 
-```bash
-docker compose stop web
-docker compose run --rm web odoo -d aulatec -u kebab_shop --stop-after-init --no-http
-docker compose start web
-```
-
-No elimines volúmenes ni la base de datos. Consulta el registro de actualización si aparece un error.
+- `models/`: product.template, res.partner, sale.order, kebab.order, kebab.order.line
+- `security/`: grupos, reglas de registro y permisos de acceso
+- `data/`: carta inicial (se carga también sin demo)
+- `demo/`: contacto y dos encargos de ejemplo
+- `views/`: vistas, acciones y menús

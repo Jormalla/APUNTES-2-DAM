@@ -1,4 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Menús de la aplicación. -->
+
+    <!-- ============================================================ -->
+    <!-- LISTAS QUE USA CADA ACCIÓN (necesitan acción y vista ya       -->
+    <!-- cargadas, por eso este archivo va el último en el manifest)   -->
+    <!-- ============================================================ -->
+    <record id="kebab_shop_product_action_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="kebab_shop_product_view_list" />
+        <field name="act_window_id" ref="kebab_shop_product_action" />
+    </record>
+
+    <record id="kebab_shop_menu_action_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="kebab_shop_menu_view_list" />
+        <field name="act_window_id" ref="kebab_shop_menu_action" />
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- MENÚS                                                         -->
+    <!-- ============================================================ -->
+    <menuitem id="kebab_shop_menu_root" name="Kebab Shop" sequence="50"
+        groups="group_kebab_employee" />
+
+    <menuitem id="kebab_shop_menu_carta" name="Carta"
+        parent="kebab_shop_menu_root" sequence="10" />
+
+    <menuitem id="kebab_shop_menu_productos" name="Productos"
+        parent="kebab_shop_menu_carta"
+        action="kebab_shop_product_action" sequence="1" />
+
+    <menuitem id="kebab_shop_menu_menus" name="Menús"
+        parent="kebab_shop_menu_carta"
+        action="kebab_shop_menu_action" sequence="2" />
+
+    <menuitem id="kebab_shop_menu_orders" name="Encargos"
+        parent="kebab_shop_menu_root"
+        action="kebab_order_action" sequence="20" />
+
 </odoo>

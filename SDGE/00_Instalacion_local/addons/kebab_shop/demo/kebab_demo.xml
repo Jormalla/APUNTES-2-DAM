@@ -1,4 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Contactos y encargos de demostración. -->
+
+    <record id="demo_partner_kebab" model="res.partner">
+        <field name="name">Cliente Demo Kebab</field>
+        <field name="email">cliente.demo@example.com</field>
+    </record>
+
+    <!-- Encargo 1: Pendiente (2 Menú Kebab + 1 Dürüm de pollo = 22,50 €) -->
+    <record id="demo_order_pending" model="kebab.order">
+        <field name="name">ENC-DEMO-001</field>
+        <field name="partner_id" ref="demo_partner_kebab" />
+        <field name="pickup_at" eval="(DateTime.today() + relativedelta(days=1)).strftime('%Y-%m-%d 13:00:00')" />
+        <field name="state">pending</field>
+        <field name="notes">Reunión de grupo. Pedido de ejemplo pendiente.</field>
+    </record>
+
+    <record id="demo_order_pending_line_1" model="kebab.order.line">
+        <field name="order_id" ref="demo_order_pending" />
+        <field name="product_id" eval="obj().env.ref('kebab_shop.product_menu_kebab').product_variant_id.id" />
+        <field name="quantity">2</field>
+        <field name="unit_price">8.00</field>
+    </record>
+
+    <record id="demo_order_pending_line_2" model="kebab.order.line">
+        <field name="order_id" ref="demo_order_pending" />
+        <field name="product_id" eval="obj().env.ref('kebab_shop.product_durum_pollo').product_variant_id.id" />
+        <field name="quantity">1</field>
+        <field name="unit_price">6.50</field>
+    </record>
+
+    <!-- Encargo 2: En preparación (1 Menú Dürüm + 2 Refrescos = 12,00 €) -->
+    <record id="demo_order_preparing" model="kebab.order">
+        <field name="name">ENC-DEMO-002</field>
+        <field name="partner_id" ref="demo_partner_kebab" />
+        <field name="pickup_at" eval="(DateTime.today() + relativedelta(days=1)).strftime('%Y-%m-%d 14:30:00')" />
+        <field name="state">preparing</field>
+        <field name="notes">Pedido de ejemplo en preparación.</field>
+    </record>
+
+    <record id="demo_order_preparing_line_1" model="kebab.order.line">
+        <field name="order_id" ref="demo_order_preparing" />
+        <field name="product_id" eval="obj().env.ref('kebab_shop.product_menu_durum').product_variant_id.id" />
+        <field name="quantity">1</field>
+        <field name="unit_price">9.00</field>
+    </record>
+
+    <record id="demo_order_preparing_line_2" model="kebab.order.line">
+        <field name="order_id" ref="demo_order_preparing" />
+        <field name="product_id" eval="obj().env.ref('kebab_shop.product_refresco').product_variant_id.id" />
+        <field name="quantity">2</field>
+        <field name="unit_price">1.50</field>
+    </record>
+
 </odoo>

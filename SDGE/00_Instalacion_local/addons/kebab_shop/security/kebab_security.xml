@@ -1,4 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Grupos y reglas de registro. -->
+
+    <!-- ============================================================ -->
+    <!-- GRUPOS                                                        -->
+    <!-- ============================================================ -->
+    <record id="module_category_kebab_shop" model="ir.module.category">
+        <field name="name">Kebab Shop</field>
+        <field name="sequence">50</field>
+    </record>
+
+    <!-- Empleado: usuario interno + Ventas "documentos propios" -->
+    <record id="group_kebab_employee" model="res.groups">
+        <field name="name">Empleado Kebab</field>
+        <field name="category_id" ref="module_category_kebab_shop" />
+        <field name="implied_ids" eval="[
+            (4, ref('base.group_user')),
+            (4, ref('sales_team.group_sale_salesman')),
+        ]" />
+    </record>
+
+    <!-- Responsable: hereda del empleado + Ventas "todos los documentos"
+         y permisos de catálogo (administrador de Ventas incluye ambos) -->
+    <record id="group_kebab_manager" model="res.groups">
+        <field name="name">Responsable Kebab</field>
+        <field name="category_id" ref="module_category_kebab_shop" />
+        <field name="implied_ids" eval="[
+            (4, ref('group_kebab_employee')),
+            (4, ref('sales_team.group_sale_salesman_all_leads')),
+            (4, ref('sales_team.group_sale_manager')),
+        ]" />
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- REGLAS DE REGISTRO (asociadas a grupos, no globales)          -->
+    <!-- ============================================================ -->
+    <record id="kebab_order_rule_employee" model="ir.rule">
+        <field name="name">Kebab: empleado solo ve sus encargos</field>
+        <field name="model_id" ref="model_kebab_order" />
+        <field name="groups" eval="[(4, ref('group_kebab_employee'))]" />
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="True" />
+        <field name="perm_create" eval="True" />
+        <field name="perm_unlink" eval="True" />
+    </record>
+
+    <record id="kebab_order_line_rule_employee" model="ir.rule">
+        <field name="name">Kebab: empleado solo ve líneas de sus encargos</field>
+        <field name="model_id" ref="model_kebab_order_line" />
+        <field name="groups" eval="[(4, ref('group_kebab_employee'))]" />
+        <field name="domain_force">[('order_id.create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="True" />
+        <field name="perm_create" eval="True" />
+        <field name="perm_unlink" eval="True" />
+    </record>
+
+    <record id="kebab_order_rule_manager" model="ir.rule">
+        <field name="name">Kebab: responsable ve todos los encargos</field>
+        <field name="model_id" ref="model_kebab_order" />
+        <field name="groups" eval="[(4, ref('group_kebab_manager'))]" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="True" />
+        <field name="perm_create" eval="True" />
+        <field name="perm_unlink" eval="True" />
+    </record>
+
+    <record id="kebab_order_line_rule_manager" model="ir.rule">
+        <field name="name">Kebab: responsable ve todas las líneas</field>
+        <field name="model_id" ref="model_kebab_order_line" />
+        <field name="groups" eval="[(4, ref('group_kebab_manager'))]" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="True" />
+        <field name="perm_create" eval="True" />
+        <field name="perm_unlink" eval="True" />
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- El administrador recibe el grupo de responsable               -->
+    <!-- ============================================================ -->
+    <data noupdate="1">
+        <record id="base.user_admin" model="res.users">
+            <field name="groups_id" eval="[(4, ref('kebab_shop.group_kebab_manager'))]" />
+        </record>
+        <record id="base.user_root" model="res.users">
+            <field name="groups_id" eval="[(4, ref('kebab_shop.group_kebab_manager'))]" />
+        </record>
+    </data>
+
 </odoo>
