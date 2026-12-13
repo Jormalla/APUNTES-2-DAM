@@ -1,17 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    VENTAS: mostramos el vínculo al encargo en el formulario estándar de sale.order.
+-->
 <odoo>
-
-    <record id="kebab_shop_sale_order_view_form" model="ir.ui.view">
-        <field name="name">kebab.shop.sale.order.form</field>
+    <record id="view_sale_order_form_kebab" model="ir.ui.view">
+        <field name="name">sale.order.form.kebab</field>
         <field name="model">sale.order</field>
-        <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='partner_id']" position="after">
-                <field name="kebab_order_id" readonly="1"
-                    invisible="not kebab_order_id"
-                    groups="kebab_shop.group_kebab_employee" />
+            <!--
+                Busca el campo partner_id dentro del sheet, incluso si está dentro
+                de varios grupos; position=after inserta el nuevo campo justo detrás.
+                readonly=1 es solo lectura; invisible oculta el enlace vacío, y groups
+                limita su visualización a nuestros perfiles. Un presupuesto normal no
+                necesita un encargo.
+            -->
+            <xpath expr="//sheet//field[@name='partner_id']" position="after">
+                <field name="kebab_order_id" readonly="1" invisible="not kebab_order_id"
+                       groups="kebab_shop.group_kebab_employee"/>
             </xpath>
         </field>
     </record>
-
 </odoo>

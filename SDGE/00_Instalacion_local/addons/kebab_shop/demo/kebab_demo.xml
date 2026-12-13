@@ -1,55 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo>
-
-    <record id="demo_partner_kebab" model="res.partner">
-        <field name="name">Cliente Demo Kebab</field>
-        <field name="email">cliente.demo@example.com</field>
+<!--
+    DATOS DEMO: contacto y dos encargos de prueba. No se crean usuarios.
+    Se referencian productos de data. No se sobrescriben al actualizar debido a
+    noupdate. Los registros demo pueden quedar creados por el usuario técnico;
+    por eso se prueban con el responsable y no se espera que todos los empleados
+    los vean.
+-->
+<odoo noupdate="1">
+    <!--
+        Contacto estándar al que se vinculan ambos encargos.
+    -->
+    <record id="demo_partner" model="res.partner">
+        <field name="name">Cliente de ejemplo Kebab</field>
     </record>
-
-    <!-- Encargo 1: Pendiente (2 Menú Kebab + 1 Dürüm de pollo = 22,50 €) -->
     <record id="demo_order_pending" model="kebab.order">
         <field name="name">ENC-DEMO-001</field>
-        <field name="partner_id" ref="demo_partner_kebab" />
-        <field name="pickup_at" eval="(DateTime.today() + relativedelta(days=1)).strftime('%Y-%m-%d 13:00:00')" />
+        <field name="partner_id" ref="demo_partner"/>
+        <!--
+            AMPLIACIÓN: eval permite evaluar una expresión al cargar XML. datetime.now()
+            y timedelta(hours=2) construyen una fecha de recogida relativa a la carga;
+            strftime la convierte al formato de fecha/hora que usa Odoo. No es un cron.
+        -->
+        <field name="pickup_at" eval="(datetime.now() + timedelta(hours=2)).strftime('%Y-%m-%d %H:%M:%S')"/>
         <field name="state">pending</field>
-        <field name="notes">Reunión de grupo. Pedido de ejemplo pendiente.</field>
     </record>
-
-    <record id="demo_order_pending_line_1" model="kebab.order.line">
-        <field name="order_id" ref="demo_order_pending" />
-        <field name="product_id" search="[('product_tmpl_id', '=', ref('kebab_shop.product_menu_kebab'))]" />
-        <field name="quantity">2</field>
-        <field name="unit_price">8.00</field>
+    <!--
+        Cada línea se crea por separado y su order_id apunta al encargo.
+        AMPLIACIÓN: search en un field relacional busca el registro que cumpla el
+        dominio. Como la línea requiere product.product y los datos crearon
+        product.template, buscamos la variante por product_tmpl_id, usando ref()
+        para obtener el ID de la plantilla. Hay una sola variante en esta práctica.
+        El precio se escribe explícitamente porque onchange no se ejecuta al cargar XML.
+    -->
+    <record id="demo_line_pending_1" model="kebab.order.line">
+        <field name="order_id" ref="demo_order_pending"/>
+        <field name="product_id" search="[('product_tmpl_id', '=', ref('product_menu_kebab'))]"/>
+        <field name="quantity" eval="2"/>
+        <field name="unit_price" eval="8.0"/>
     </record>
-
-    <record id="demo_order_pending_line_2" model="kebab.order.line">
-        <field name="order_id" ref="demo_order_pending" />
-        <field name="product_id" search="[('product_tmpl_id', '=', ref('kebab_shop.product_durum_pollo'))]" />
-        <field name="quantity">1</field>
-        <field name="unit_price">6.50</field>
+    <!--
+        Segunda línea del encargo: 2 menús a 8 + 1 dürüm a 6.50 = 22.50.
+        No escribimos subtotal ni amount_total: los calcula Odoo.
+    -->
+    <record id="demo_line_pending_2" model="kebab.order.line">
+        <field name="order_id" ref="demo_order_pending"/>
+        <field name="product_id" search="[('product_tmpl_id', '=', ref('product_durum'))]"/>
+        <field name="quantity" eval="1"/>
+        <field name="unit_price" eval="6.5"/>
     </record>
-
-    <!-- Encargo 2: En preparación (1 Menú Dürüm + 2 Refrescos = 12,00 €) -->
+    <!--
+        Segundo encargo, ya en preparación, para probar botones y acción múltiple.
+    -->
     <record id="demo_order_preparing" model="kebab.order">
         <field name="name">ENC-DEMO-002</field>
-        <field name="partner_id" ref="demo_partner_kebab" />
-        <field name="pickup_at" eval="(DateTime.today() + relativedelta(days=1)).strftime('%Y-%m-%d 14:30:00')" />
+        <field name="partner_id" ref="demo_partner"/>
+        <field name="pickup_at" eval="(datetime.now() + timedelta(hours=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
         <field name="state">preparing</field>
-        <field name="notes">Pedido de ejemplo en preparación.</field>
     </record>
-
-    <record id="demo_order_preparing_line_1" model="kebab.order.line">
-        <field name="order_id" ref="demo_order_preparing" />
-        <field name="product_id" search="[('product_tmpl_id', '=', ref('kebab_shop.product_menu_durum'))]" />
-        <field name="quantity">1</field>
-        <field name="unit_price">9.00</field>
+    <record id="demo_line_preparing" model="kebab.order.line">
+        <field name="order_id" ref="demo_order_preparing"/>
+        <field name="product_id" search="[('product_tmpl_id', '=', ref('product_menu_durum'))]"/>
+        <field name="quantity" eval="3"/>
+        <field name="unit_price" eval="9.0"/>
     </record>
-
-    <record id="demo_order_preparing_line_2" model="kebab.order.line">
-        <field name="order_id" ref="demo_order_preparing" />
-        <field name="product_id" search="[('product_tmpl_id', '=', ref('kebab_shop.product_refresco'))]" />
-        <field name="quantity">2</field>
-        <field name="unit_price">1.50</field>
-    </record>
-
 </odoo>

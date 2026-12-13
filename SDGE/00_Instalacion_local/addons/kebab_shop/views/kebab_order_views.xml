@@ -1,89 +1,115 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    ENCARGOS: vistas list, form y search; acción de ventana y acción de servidor.
+    Las expresiones de visibilidad/edición son de interfaz. Las transiciones se
+    comprueban además en Python; el acceso a registros se controla en security.
+-->
 <odoo>
-
-    <!-- ============================================================ -->
-    <!-- LISTA: ordenada por recogida ascendente (_order del modelo)   -->
-    <!-- ============================================================ -->
-    <record id="kebab_order_view_list" model="ir.ui.view">
+    <record id="view_kebab_order_list" model="ir.ui.view">
         <field name="name">kebab.order.list</field>
         <field name="model">kebab.order</field>
         <field name="arch" type="xml">
-            <list string="Encargos">
-                <field name="name" />
-                <field name="partner_id" />
-                <field name="pickup_at" />
-                <field name="amount_total" />
+            <!--
+                default_order ordena la vista por fecha de recogida. create_uid es un
+                campo automático de Odoo; guarda el usuario que creó el registro.
+            -->
+            <list string="Encargos" default_order="pickup_at asc">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="pickup_at"/>
+                <field name="amount_total"/>
+                <!--
+                    AMPLIACIÓN visual: widget=badge presenta el estado como etiqueta.
+                    decoration-warning/success/danger asignan colores según una condición.
+                    Son decoración, no lógica de estados ni seguridad; pueden omitirse.
+                -->
                 <field name="state" widget="badge"
-                    decoration-info="state == 'pending'"
-                    decoration-warning="state == 'preparing'"
-                    decoration-success="state in ('ready', 'delivered')"
-                    decoration-danger="state == 'cancelled'" />
-                <field name="create_uid" widget="many2one_avatar_user" />
+                       decoration-warning="state == 'preparing'"
+                       decoration-success="state in ('ready', 'delivered')"
+                       decoration-danger="state == 'cancelled'"/>
+                <field name="create_uid"/>
             </list>
         </field>
     </record>
-
-    <!-- ============================================================ -->
-    <!-- FORMULARIO                                                    -->
-    <!-- ============================================================ -->
-    <record id="kebab_order_view_form" model="ir.ui.view">
+    <record id="view_kebab_order_form" model="ir.ui.view">
         <field name="name">kebab.order.form</field>
         <field name="model">kebab.order</field>
         <field name="arch" type="xml">
             <form string="Encargo">
+                <!--
+                    Botones type=object: name es el método Python que se llama.
+                    invisible oculta los botones cuando la transición no está permitida.
+                    class=oe_highlight solo resalta visualmente un botón.
+                -->
                 <header>
-                    <button name="action_start" type="object" class="btn-primary"
-                        string="Empezar preparación"
-                        invisible="state != 'pending'" />
-                    <button name="action_create_quotation" type="object"
-                        string="Crear presupuesto"
-                        invisible="state != 'pending' or sale_order_ids" />
-                    <button name="action_ready" type="object" class="btn-primary"
-                        string="Marcar como listo"
-                        invisible="state != 'preparing'" />
-                    <button name="action_deliver" type="object" class="btn-primary"
-                        string="Entregar"
-                        invisible="state != 'ready'" />
-                    <button name="action_cancel" type="object"
-                        string="Cancelar"
-                        invisible="state not in ('pending', 'preparing')" />
-                    <field name="state" widget="statusbar"
-                        statusbar_visible="pending,preparing,ready,delivered" />
+                    <button name="action_start_preparation" type="object" string="Empezar preparación" class="oe_highlight" invisible="state != 'pending'"/>
+                    <button name="action_mark_ready" type="object" string="Marcar como listo" class="oe_highlight" invisible="state != 'preparing'"/>
+                    <button name="action_deliver" type="object" string="Entregar" class="oe_highlight" invisible="state != 'ready'"/>
+                    <button name="action_cancel" type="object" string="Cancelar" invisible="state not in ('pending', 'preparing')"/>
+                    <!--
+                        Solo aparece si el estado es pendiente, hay líneas y no existe presupuesto.
+                        Los One2many vacíos se evalúan como falsos. El método repite estas comprobaciones.
+                    -->
+                    <button name="action_create_quotation" type="object" string="Crear presupuesto" invisible="state != 'pending' or sale_order_ids or not line_ids"/>
+                    <!--
+                        statusbar muestra el flujo de estados (como en Tutorial 7).
+                        statusbar_visible usa valores técnicos, no etiquetas traducidas.
+                        readonly evita editar el estado directamente desde el formulario.
+                    -->
+                    <field name="state" widget="statusbar" statusbar_visible="pending,preparing,ready,delivered,cancelled" readonly="1"/>
                 </header>
                 <sheet>
                     <group>
                         <group>
-                            <field name="name" />
-                            <field name="partner_id" readonly="state != 'pending'" />
+                            <field name="name"/>
+                            <!--
+                                Expresión readonly: solo es editable cuando el encargo está pendiente.
+                            -->
+                            <field name="partner_id" readonly="state != 'pending'"/>
                         </group>
                         <group>
-                            <field name="pickup_at" readonly="state != 'pending'" />
+                            <field name="pickup_at" readonly="state != 'pending'"/>
+                            <field name="create_uid" readonly="1"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Artículos" name="items">
+                        <page string="Artículos" name="articles">
+                            <!--
+                                One2many con lista embebida de kebab.order.line.
+                                AMPLIACIÓN: editable=bottom permite editar y añadir líneas dentro de la
+                                tabla, sin abrir otro formulario. readonly del One2many bloquea toda
+                                la tabla cuando el encargo deja de estar pendiente, como pide el correo.
+                            -->
                             <field name="line_ids" readonly="state != 'pending'">
                                 <list editable="bottom">
-                                    <field name="product_id" />
-                                    <field name="quantity" />
-                                    <field name="unit_price" />
-                                    <field name="subtotal" />
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_price"/>
+                                    <field name="subtotal" readonly="1"/>
                                 </list>
                             </field>
+                            <!--
+                                Clase de presentación de Odoo para colocar los totales al pie de las líneas.
+                            -->
                             <group class="oe_subtotal_footer">
-                                <field name="amount_total" />
+                                <field name="amount_total" readonly="1"/>
                             </group>
                         </page>
                         <page string="Observaciones" name="notes">
-                            <field name="notes" />
+                            <field name="notes" nolabel="1"/>
                         </page>
+                        <!--
+                            Lista inversa de presupuestos: solo consulta.
+                            create=0, edit=0 y delete=0 desactivan esas operaciones desde esta lista.
+                            No cambian los permisos del modelo estándar de Ventas.
+                        -->
                         <page string="Ventas" name="sales">
                             <field name="sale_order_ids" readonly="1">
-                                <list>
-                                    <field name="name" />
-                                    <field name="date_order" />
-                                    <field name="state" />
-                                    <field name="amount_total" />
+                                <list create="0" edit="0" delete="0">
+                                    <field name="name"/>
+                                    <field name="date_order"/>
+                                    <field name="state"/>
+                                    <field name="amount_total"/>
                                 </list>
                             </field>
                         </page>
@@ -92,64 +118,60 @@
             </form>
         </field>
     </record>
-
-    <!-- ============================================================ -->
-    <!-- BÚSQUEDA                                                      -->
-    <!-- ============================================================ -->
-    <record id="kebab_order_view_search" model="ir.ui.view">
+    <record id="view_kebab_order_search" model="ir.ui.view">
         <field name="name">kebab.order.search</field>
         <field name="model">kebab.order</field>
         <field name="arch" type="xml">
             <search string="Buscar encargos">
-                <field name="name" />
-                <field name="partner_id" />
-                <field name="create_uid" string="Creador" />
-                <separator />
-                <filter name="filter_pending" string="Pendientes"
-                    domain="[('state', '=', 'pending')]" />
-                <filter name="filter_preparing" string="En preparación"
-                    domain="[('state', '=', 'preparing')]" />
-                <filter name="filter_ready" string="Listos"
-                    domain="[('state', '=', 'ready')]" />
-                <filter name="filter_delivered" string="Entregados"
-                    domain="[('state', '=', 'delivered')]" />
-                <filter name="filter_cancelled" string="Cancelados"
-                    domain="[('state', '=', 'cancelled')]" />
-                <separator />
-                <filter name="filter_mine" string="Mis encargos"
-                    domain="[('create_uid', '=', uid)]" />
-                <separator />
-                <filter name="group_state" string="Estado"
-                    context="{'group_by': 'state'}" />
-                <filter name="group_partner" string="Cliente"
-                    context="{'group_by': 'partner_id'}" />
-                <filter name="group_creator" string="Creador"
-                    context="{'group_by': 'create_uid'}" />
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="create_uid"/>
+                <filter name="pending" string="Pendientes" domain="[('state', '=', 'pending')]"/>
+                <filter name="preparing" string="En preparación" domain="[('state', '=', 'preparing')]"/>
+                <filter name="ready" string="Listos" domain="[('state', '=', 'ready')]"/>
+                <filter name="delivered" string="Entregados" domain="[('state', '=', 'delivered')]"/>
+                <filter name="cancelled" string="Cancelados" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <!--
+                    uid en un dominio de búsqueda es el ID del usuario conectado, sin comillas.
+                    create_uid es el creador automático del registro. Este filtro es comodidad;
+                    la regla ir.rule es la que impide que se lean encargos ajenos.
+                -->
+                <filter name="my_orders" string="Mis encargos" domain="[('create_uid', '=', uid)]"/>
+                <!--
+                    Los filtros de agrupación usan context={group_by: campo}.
+                    No crean nuevos registros ni cambian el estado de los existentes.
+                -->
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_state" string="Estado" context="{'group_by': 'state'}"/>
+                    <filter name="group_partner" string="Cliente" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_creator" string="Creador" context="{'group_by': 'create_uid'}"/>
+                </group>
             </search>
         </field>
     </record>
-
-    <!-- ============================================================ -->
-    <!-- ACCIÓN DE VENTANA                                             -->
-    <!-- ============================================================ -->
-    <record id="kebab_order_action" model="ir.actions.act_window">
+    <!--
+        Abre lista/formulario del modelo propio y usa su vista de búsqueda.
+    -->
+    <record id="action_kebab_orders" model="ir.actions.act_window">
         <field name="name">Encargos</field>
         <field name="res_model">kebab.order</field>
         <field name="view_mode">list,form</field>
-        <field name="search_view_id" ref="kebab_order_view_search" />
+        <field name="search_view_id" ref="view_kebab_order_search"/>
     </record>
-
-    <!-- ============================================================ -->
-    <!-- ACCIÓN DE SERVIDOR: Marcar como listos (menú Acciones)        -->
-    <!-- ============================================================ -->
-    <record id="kebab_order_action_mark_ready" model="ir.actions.server">
+    <!--
+        Acción de servidor, como Agotar stock o Marcar como atendidas de PokeStore.
+        model_id indica el modelo de records, binding_model_id vincula la acción
+        al menú Acciones; binding_view_types=list la limita al listado.
+        records contiene los registros seleccionados. Llama al mismo método
+        que el botón individual: no se duplica la lógica.
+    -->
+    <record id="action_kebab_mark_ready" model="ir.actions.server">
         <field name="name">Marcar como listos</field>
-        <field name="model_id" ref="model_kebab_order" />
-        <field name="binding_model_id" ref="model_kebab_order" />
+        <field name="model_id" ref="model_kebab_order"/>
+        <field name="binding_model_id" ref="model_kebab_order"/>
         <field name="binding_view_types">list</field>
         <field name="state">code</field>
-        <field name="code">records.action_ready()</field>
-        <field name="groups_id" eval="[(4, ref('group_kebab_employee'))]" />
+        <field name="code">records.action_mark_ready()</field>
     </record>
-
 </odoo>

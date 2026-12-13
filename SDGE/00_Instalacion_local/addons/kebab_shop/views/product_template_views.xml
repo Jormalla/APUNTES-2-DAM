@@ -1,117 +1,175 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    CARTA: herencia de formulario, dos listas, una búsqueda y dos acciones.
+    El mismo modelo product.template se muestra de dos formas; no son modelos nuevos.
+    Los XML ID identifican registros únicos del addon. No reutilices IDs de otras vistas.
+    AMPLIACIÓN indica una construcción no desarrollada explícitamente en clase.
+-->
 <odoo>
-
-    <!-- ============================================================ -->
-    <!-- FORMULARIO: hereda el estándar de Ventas > Productos          -->
-    <!-- ============================================================ -->
-    <record id="kebab_shop_product_template_view_form" model="ir.ui.view">
-        <field name="name">kebab.shop.product.template.form</field>
+    <!--
+        inherit_id referencia el formulario estándar de Productos; arch contiene
+        solo las modificaciones. La prioridad 90 aplica esta extensión después
+        de extensiones hermanas con prioridad inferior.
+    -->
+    <record id="view_product_template_form_kebab" model="ir.ui.view">
+        <field name="name">product.template.form.kebab</field>
         <field name="model">product.template</field>
-        <field name="inherit_id" ref="product.product_template_form_view" />
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="priority" eval="90"/>
         <field name="arch" type="xml">
-            <xpath expr="//notebook" position="inside">
-                <page string="Kebab Shop" name="kebab_shop">
+            <!--
+                // busca en cualquier nivel; /notebook es hijo directo del sheet.
+                inside añade la page al final del notebook localizado, sin copiar el formulario.
+                Comprueba el nodo en Arquitectura calculada del modo desarrollador.
+            -->
+            <xpath expr="//sheet/notebook" position="inside">
+                <!--
+                    groups limita la visibilidad de la pestaña; el responsable hereda el grupo
+                    empleado. No equivale a un ACL ni a una regla de registro.
+                -->
+                <page string="Kebab Shop" name="kebab_shop" groups="kebab_shop.group_kebab_employee">
                     <group>
-                        <field name="kebab_kind" />
+                        <field name="kebab_kind"/>
                     </group>
-                    <group string="Composición del menú"
-                        invisible="kebab_kind != 'menu'">
-                        <field name="kebab_main_id" required="kebab_kind == 'menu'" />
-                        <field name="kebab_side_id" required="kebab_kind == 'menu'" />
-                        <field name="kebab_drink_id" required="kebab_kind == 'menu'" />
-                        <field name="kebab_savings" />
+                    <!--
+                        Odoo 18 usa expresiones Python en invisible, readonly y required.
+                        El bloque se oculta si el tipo no es menu; required exige los componentes
+                        en el formulario, y las restricciones Python también los comprueban al guardar.
+                    -->
+                    <group string="Composición del menú" invisible="kebab_kind != 'menu'">
+                        <field name="kebab_main_id" required="kebab_kind == 'menu'"/>
+                        <field name="kebab_side_id" required="kebab_kind == 'menu'"/>
+                        <field name="kebab_drink_id" required="kebab_kind == 'menu'"/>
+                        <field name="kebab_savings" readonly="1"/>
                     </group>
                 </page>
             </xpath>
         </field>
     </record>
-
-    <!-- ============================================================ -->
-    <!-- BÚSQUEDAS                                                     -->
-    <!-- ============================================================ -->
-    <!-- Productos: nombre y tipo, filtros por tipo simple, agrupar por tipo -->
-    <record id="kebab_shop_product_view_search" model="ir.ui.view">
-        <field name="name">kebab.shop.product.search</field>
+    <!--
+        Lista específica de platos, acompañamientos y bebidas.
+        AMPLIACIÓN: priority=99 hace menos probable que esta vista se elija como
+        predeterminada de Productos; las acciones de Kebab la eligen expresamente.
+    -->
+    <record id="view_kebab_product_list" model="ir.ui.view">
+        <field name="name">product.template.kebab.products.list</field>
         <field name="model">product.template</field>
+        <field name="priority" eval="99"/>
         <field name="arch" type="xml">
-            <search string="Buscar productos">
-                <field name="name" />
-                <field name="kebab_kind" string="Tipo" />
-                <separator />
-                <filter name="filter_kebab_main" string="Plato"
-                    domain="[('kebab_kind', '=', 'main')]" />
-                <filter name="filter_kebab_side" string="Acompañamiento"
-                    domain="[('kebab_kind', '=', 'side')]" />
-                <filter name="filter_kebab_drink" string="Bebida"
-                    domain="[('kebab_kind', '=', 'drink')]" />
-                <separator />
-                <filter name="group_kebab_kind" string="Tipo"
-                    context="{'group_by': 'kebab_kind'}" />
-            </search>
-        </field>
-    </record>
-
-    <!-- Menús: solo por nombre -->
-    <record id="kebab_shop_menu_view_search" model="ir.ui.view">
-        <field name="name">kebab.shop.menu.search</field>
-        <field name="model">product.template</field>
-        <field name="arch" type="xml">
-            <search string="Buscar menús">
-                <field name="name" />
-            </search>
-        </field>
-    </record>
-
-    <!-- ============================================================ -->
-    <!-- LISTAS PROPIAS (sin inherit_id)                               -->
-    <!-- ============================================================ -->
-    <!-- Productos: nombre, tipo y precio -->
-    <record id="kebab_shop_product_view_list" model="ir.ui.view">
-        <field name="name">kebab.shop.product.list</field>
-        <field name="model">product.template</field>
-        <field name="arch" type="xml">
-            <list string="Productos">
-                <field name="name" />
-                <field name="kebab_kind" />
-                <field name="list_price" />
+            <list string="Productos de la carta">
+                <field name="name"/>
+                <field name="kebab_kind"/>
+                <field name="list_price"/>
             </list>
         </field>
     </record>
-
-    <!-- Menús: nombre, precio y ahorro -->
-    <record id="kebab_shop_menu_view_list" model="ir.ui.view">
-        <field name="name">kebab.shop.menu.list</field>
+    <!--
+        Segunda lista del mismo modelo; muestra ahorro en vez del tipo.
+    -->
+    <record id="view_kebab_menu_list" model="ir.ui.view">
+        <field name="name">product.template.kebab.menus.list</field>
         <field name="model">product.template</field>
+        <field name="priority" eval="99"/>
         <field name="arch" type="xml">
             <list string="Menús">
-                <field name="name" />
-                <field name="list_price" />
-                <field name="kebab_savings" />
+                <field name="name"/>
+                <field name="list_price"/>
+                <field name="kebab_savings"/>
             </list>
         </field>
     </record>
-
-    <!-- ============================================================ -->
-    <!-- ACCIÓN PRODUCTOS: solo los tres tipos simples                 -->
-    <!-- ============================================================ -->
-    <record id="kebab_shop_product_action" model="ir.actions.act_window">
+    <!--
+        Búsqueda compartida. Los field permiten buscar por nombre y tipo.
+        Los filter añaden dominios; group_by agrupa sin restringir registros.
+    -->
+    <record id="view_kebab_product_search" model="ir.ui.view">
+        <field name="name">product.template.kebab.search</field>
+        <field name="model">product.template</field>
+        <field name="priority" eval="99"/>
+        <field name="arch" type="xml">
+            <search string="Carta Kebab Shop">
+                <field name="name"/>
+                <field name="kebab_kind"/>
+                <filter name="main" string="Platos" domain="[('kebab_kind', '=', 'main')]"/>
+                <filter name="side" string="Acompañamientos" domain="[('kebab_kind', '=', 'side')]"/>
+                <filter name="drink" string="Bebidas" domain="[('kebab_kind', '=', 'drink')]"/>
+                <!--
+                    Los filtros de estado archivado quedan separados de los tipos. Odoo
+                    combina filtros contiguos del mismo bloque con OR; separarlos permite AND.
+                -->
+                <separator/>
+                <filter name="archived" string="Archivados" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_kind" string="Tipo" context="{'group_by': 'kebab_kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <!--
+        Acción de ventana: domain limita los registros de esta entrada de Carta.
+        AMPLIACIÓN: context con default_kebab_kind asigna un valor inicial al crear
+        desde aquí; no modifica registros existentes ni el default global del modelo.
+        default_sale_ok propone que el producto sea vendible. search_view_id fija
+        la búsqueda común a las dos acciones.
+    -->
+    <record id="action_kebab_products" model="ir.actions.act_window">
         <field name="name">Productos</field>
         <field name="res_model">product.template</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('kebab_kind', 'in', ['main', 'side', 'drink'])]</field>
-        <field name="search_view_id" ref="kebab_shop_product_view_search" />
+        <field name="context">{'default_kebab_kind': 'main', 'default_sale_ok': True}</field>
+        <field name="search_view_id" ref="view_kebab_product_search"/>
     </record>
-
-    <!-- ============================================================ -->
-    <!-- ACCIÓN MENÚS: solo menu; al crear, el tipo ya es Menú         -->
-    <!-- ============================================================ -->
-    <record id="kebab_shop_menu_action" model="ir.actions.act_window">
+    <!--
+        AMPLIACIÓN: ir.actions.act_window.view enlaza una vista concreta con una
+        acción y un tipo de vista. sequence fija el orden; view_id es el XML ID
+        de la vista y act_window_id el de la acción. Así elegimos esta lista
+        para Productos sin sustituir la lista estándar de Odoo.
+    -->
+    <record id="action_kebab_products_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_kebab_product_list"/>
+        <field name="act_window_id" ref="action_kebab_products"/>
+    </record>
+    <!--
+        La segunda vista de la misma acción es el formulario estándar heredado.
+        No hace falta crear otro formulario de product.template.
+    -->
+    <record id="action_kebab_products_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="product.product_template_only_form_view"/>
+        <field name="act_window_id" ref="action_kebab_products"/>
+    </record>
+    <!--
+        La acción Menús solo muestra tipo menu. El contexto default_kebab_kind
+        hace que al pulsar Nuevo aparezca ya seleccionado Menú.
+    -->
+    <record id="action_kebab_menus" model="ir.actions.act_window">
         <field name="name">Menús</field>
         <field name="res_model">product.template</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('kebab_kind', '=', 'menu')]</field>
-        <field name="context">{'default_kebab_kind': 'menu'}</field>
-        <field name="search_view_id" ref="kebab_shop_menu_view_search" />
+        <field name="context">{'default_kebab_kind': 'menu', 'default_sale_ok': True}</field>
+        <field name="search_view_id" ref="view_kebab_product_search"/>
     </record>
-
+    <!--
+        Mismo mecanismo act_window.view, pero enlaza la lista que muestra ahorro.
+    -->
+    <record id="action_kebab_menus_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_kebab_menu_list"/>
+        <field name="act_window_id" ref="action_kebab_menus"/>
+    </record>
+    <!--
+        Menús y Productos comparten el formulario estándar con la nueva pestaña.
+    -->
+    <record id="action_kebab_menus_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="product.product_template_only_form_view"/>
+        <field name="act_window_id" ref="action_kebab_menus"/>
+    </record>
 </odoo>

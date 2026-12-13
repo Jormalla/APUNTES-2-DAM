@@ -1,43 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    MENÚS: las acciones ya existen porque sus archivos se cargan antes.
+    parent indica el menú padre; action abre el registro de ir.actions.act_window.
+    sequence ordena hermanos; groups limita la visibilidad, no el acceso a datos.
+-->
 <odoo>
-
-    <!-- ============================================================ -->
-    <!-- LISTAS QUE USA CADA ACCIÓN (necesitan acción y vista ya       -->
-    <!-- cargadas, por eso este archivo va el último en el manifest)   -->
-    <!-- ============================================================ -->
-    <record id="kebab_shop_product_action_list" model="ir.actions.act_window.view">
-        <field name="sequence">1</field>
-        <field name="view_mode">list</field>
-        <field name="view_id" ref="kebab_shop_product_view_list" />
-        <field name="act_window_id" ref="kebab_shop_product_action" />
-    </record>
-
-    <record id="kebab_shop_menu_action_list" model="ir.actions.act_window.view">
-        <field name="sequence">1</field>
-        <field name="view_mode">list</field>
-        <field name="view_id" ref="kebab_shop_menu_view_list" />
-        <field name="act_window_id" ref="kebab_shop_menu_action" />
-    </record>
-
-    <!-- ============================================================ -->
-    <!-- MENÚS                                                         -->
-    <!-- ============================================================ -->
-    <menuitem id="kebab_shop_menu_root" name="Kebab Shop" sequence="50"
-        groups="group_kebab_employee" />
-
-    <menuitem id="kebab_shop_menu_carta" name="Carta"
-        parent="kebab_shop_menu_root" sequence="10" />
-
-    <menuitem id="kebab_shop_menu_productos" name="Productos"
-        parent="kebab_shop_menu_carta"
-        action="kebab_shop_product_action" sequence="1" />
-
-    <menuitem id="kebab_shop_menu_menus" name="Menús"
-        parent="kebab_shop_menu_carta"
-        action="kebab_shop_menu_action" sequence="2" />
-
-    <menuitem id="kebab_shop_menu_orders" name="Encargos"
-        parent="kebab_shop_menu_root"
-        action="kebab_order_action" sequence="20" />
-
+    <!--
+        Menú raíz visible para los dos perfiles; el responsable hereda empleado.
+    -->
+    <menuitem id="menu_kebab_root" name="Kebab Shop" sequence="30"
+              groups="kebab_shop.group_kebab_employee,kebab_shop.group_kebab_manager"/>
+    <!--
+        Carta contiene dos submenús que abren el mismo modelo con acciones distintas.
+    -->
+    <menuitem id="menu_kebab_catalog" name="Carta" parent="menu_kebab_root" sequence="10"/>
+    <menuitem id="menu_kebab_products" name="Productos" parent="menu_kebab_catalog"
+              action="action_kebab_products" sequence="10"/>
+    <menuitem id="menu_kebab_menus" name="Menús" parent="menu_kebab_catalog"
+              action="action_kebab_menus" sequence="20"/>
+    <!--
+        Encargos abre el modelo propio, con su flujo de cocina.
+    -->
+    <menuitem id="menu_kebab_orders" name="Encargos" parent="menu_kebab_root"
+              action="action_kebab_orders" sequence="20"/>
 </odoo>
