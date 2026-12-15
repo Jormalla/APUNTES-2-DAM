@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DATOS MAESTROS: se cargan siempre, también sin demo.
+    noupdate=1: al actualizar no se sobrescriben precios ni nombres editados.
+    Orden: géneros → productos simples → packs (que referencian a los simples).
+-->
+<odoo noupdate="1">
+
+    <!-- 1. GÉNEROS -->
+    <record id="genre_action" model="game.genre">
+        <field name="name">Acción</field>
+    </record>
+    <record id="genre_adventure" model="game.genre">
+        <field name="name">Aventura</field>
+    </record>
+    <record id="genre_rpg" model="game.genre">
+        <field name="name">RPG</field>
+    </record>
+    <record id="genre_sports" model="game.genre">
+        <field name="name">Deportes</field>
+    </record>
+
+    <!-- 2. VIDEOJUEGOS (Many2many con (6, 0, [ids])) -->
+    <record id="product_elden_ring" model="product.template">
+        <field name="name">Elden Ring</field>
+        <field name="game_kind">game</field>
+        <field name="list_price">59.99</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="game_genre_ids" eval="[(6, 0, [ref('genre_rpg'), ref('genre_action')])]"/>
+    </record>
+    <record id="product_zelda" model="product.template">
+        <field name="name">Zelda: Tears of the Kingdom</field>
+        <field name="game_kind">game</field>
+        <field name="list_price">69.99</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="game_genre_ids" eval="[(6, 0, [ref('genre_adventure'), ref('genre_action')])]"/>
+    </record>
+
+    <!-- 3. CONSOLAS -->
+    <record id="product_ps5" model="product.template">
+        <field name="name">PlayStation 5</field>
+        <field name="game_kind">console</field>
+        <field name="list_price">549.99</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="product_switch" model="product.template">
+        <field name="name">Nintendo Switch OLED</field>
+        <field name="game_kind">console</field>
+        <field name="list_price">349.99</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- 4. ACCESORIOS -->
+    <record id="product_dualsense" model="product.template">
+        <field name="name">Mando DualSense</field>
+        <field name="game_kind">accessory</field>
+        <field name="list_price">74.99</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="product_switch_case" model="product.template">
+        <field name="name">Funda Switch</field>
+        <field name="game_kind">accessory</field>
+        <field name="list_price">19.99</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- 5. PACKS: componentes por XML ID. game_savings no se escribe (compute).
+         Pack PS5: 59.99 + 549.99 + 74.99 - 649.99 = 34.98 -->
+    <record id="product_bundle_ps5" model="product.template">
+        <field name="name">Pack PS5 + Elden Ring</field>
+        <field name="game_kind">bundle</field>
+        <field name="list_price">649.99</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="game_title_id" ref="product_elden_ring"/>
+        <field name="game_console_id" ref="product_ps5"/>
+        <field name="game_accessory_id" ref="product_dualsense"/>
+    </record>
+    <!-- Pack Switch: 69.99 + 349.99 + 19.99 - 409.99 = 29.98 -->
+    <record id="product_bundle_switch" model="product.template">
+        <field name="name">Pack Switch + Zelda</field>
+        <field name="game_kind">bundle</field>
+        <field name="list_price">409.99</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="game_title_id" ref="product_zelda"/>
+        <field name="game_console_id" ref="product_switch"/>
+        <field name="game_accessory_id" ref="product_switch_case"/>
+    </record>
+
+</odoo>

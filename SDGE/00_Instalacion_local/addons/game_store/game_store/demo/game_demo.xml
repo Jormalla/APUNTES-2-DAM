@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DATOS DEMO: un contacto y dos reservas con líneas. No se crean usuarios.
+    Los crea el usuario técnico: el encargado los ve; los dependientes no.
+-->
+<odoo noupdate="1">
+
+    <!-- 1. CONTACTO con perfil de jugador -->
+    <record id="demo_partner" model="res.partner">
+        <field name="name">Cliente Gamer Demo</field>
+        <field name="game_gamertag">PixelHunter</field>
+        <field name="game_platform">playstation</field>
+    </record>
+
+    <!-- 2. RESERVA PENDIENTE: 1 × 649.99 + 2 × 69.99 = 789.97 -->
+    <record id="demo_reservation_pending" model="game.reservation">
+        <field name="name">RES-DEMO-001</field>
+        <field name="partner_id" ref="demo_partner"/>
+        <!-- AMPLIACIÓN: eval con datetime/timedelta da una fecha relativa a la carga -->
+        <field name="pickup_date" eval="(datetime.now() + timedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">pending</field>
+    </record>
+    <!-- AMPLIACIÓN: search busca la variante (product.product) de la plantilla creada en data.
+         El precio se escribe porque el onchange no se ejecuta al cargar XML. -->
+    <record id="demo_line_pending_1" model="game.reservation.line">
+        <field name="reservation_id" ref="demo_reservation_pending"/>
+        <field name="product_id" search="[('product_tmpl_id', '=', ref('product_bundle_ps5'))]"/>
+        <field name="quantity" eval="1"/>
+        <field name="unit_price" eval="649.99"/>
+    </record>
+    <record id="demo_line_pending_2" model="game.reservation.line">
+        <field name="reservation_id" ref="demo_reservation_pending"/>
+        <field name="product_id" search="[('product_tmpl_id', '=', ref('product_zelda'))]"/>
+        <field name="quantity" eval="2"/>
+        <field name="unit_price" eval="69.99"/>
+    </record>
+
+    <!-- 3. RESERVA EN PREPARACIÓN -->
+    <record id="demo_reservation_preparing" model="game.reservation">
+        <field name="name">RES-DEMO-002</field>
+        <field name="partner_id" ref="demo_partner"/>
+        <field name="pickup_date" eval="(datetime.now() + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">preparing</field>
+    </record>
+    <record id="demo_line_preparing" model="game.reservation.line">
+        <field name="reservation_id" ref="demo_reservation_preparing"/>
+        <field name="product_id" search="[('product_tmpl_id', '=', ref('product_bundle_switch'))]"/>
+        <field name="quantity" eval="1"/>
+        <field name="unit_price" eval="409.99"/>
+    </record>
+
+</odoo>

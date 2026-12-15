@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CRM (extra, como el T06): pestaña en la oportunidad y filtro en su búsqueda. -->
+<odoo>
+
+    <!-- 1. FORMULARIO HEREDADO -->
+    <record id="view_crm_lead_form_game" model="ir.ui.view">
+        <field name="name">crm.lead.form.game</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Game Store" name="game_store">
+                    <group>
+                        <field name="game_interest_id"/>
+                        <field name="game_units"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 2. BÚSQUEDA HEREDADA: filtro de oportunidades con juego de interés -->
+    <record id="view_crm_lead_search_game" model="ir.ui.view">
+        <field name="name">crm.lead.search.game</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter name="filter_game_interest" string="Con videojuego de interés"
+                        domain="[('game_interest_id', '!=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

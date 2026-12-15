@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CONTACTOS: pestaña Game Store con perfil de jugador y reservas (solo consulta). -->
+<odoo>
+
+    <record id="view_res_partner_form_game" model="ir.ui.view">
+        <field name="name">res.partner.form.game</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="Game Store" name="game_store" groups="game_store.group_game_employee">
+                    <group string="Perfil de jugador">
+                        <field name="game_gamertag"/>
+                        <field name="game_platform"/>
+                    </group>
+                    <field name="game_reservation_ids" readonly="1">
+                        <list create="0" edit="0" delete="0">
+                            <field name="name"/>
+                            <field name="pickup_date"/>
+                            <field name="state"/>
+                            <field name="amount_total"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

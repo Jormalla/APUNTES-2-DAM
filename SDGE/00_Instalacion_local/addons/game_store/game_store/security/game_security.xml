@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SEGURIDAD: grupos y reglas de registro (equivale a kebab_security.xml).
+    El CSV concede operaciones por modelo; las reglas limitan qué registros.
+    Dependiente: 1,1,1,0 en reservas y 1,1,1,1 en líneas. Encargado: todo.
+-->
+<odoo>
+
+    <!-- 1. GRUPOS -->
+    <!-- Dependiente: usuario interno + Ventas "solo mis documentos" (crear presupuestos sin sudo) -->
+    <record id="group_game_employee" model="res.groups">
+        <field name="name">Dependiente Game Store</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('sales_team.group_sale_salesman'))]"/>
+    </record>
+
+    <!-- Encargado: hereda Dependiente + Ventas todos los documentos + gestión de productos.
+         users añade al administrador: ser admin no implica estar en un grupo nuevo. -->
+    <record id="group_game_manager" model="res.groups">
+        <field name="name">Encargado Game Store</field>
+        <field name="implied_ids" eval="[(4, ref('group_game_employee')), (4, ref('sales_team.group_sale_salesman_all_leads')), (4, ref('product.group_product_manager'))]"/>
+        <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- 2. REGLAS DE REGISTRO (de grupo, no globales) -->
+    <!-- Dependiente: solo las reservas que ha creado -->
+    <record id="rule_reservation_employee" model="ir.rule">
+        <field name="name">Dependiente: reservas propias</field>
+        <field name="model_id" ref="model_game_reservation"/>
+        <field name="groups" eval="[(4, ref('group_game_employee'))]"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- Dependiente: líneas de sus reservas, siguiendo el Many2one hasta el creador -->
+    <record id="rule_line_employee" model="ir.rule">
+        <field name="name">Dependiente: líneas de reservas propias</field>
+        <field name="model_id" ref="model_game_reservation_line"/>
+        <field name="groups" eval="[(4, ref('group_game_employee'))]"/>
+        <field name="domain_force">[('reservation_id.create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- Encargado: todo. Las reglas de grupo se combinan con OR y amplían la de propios. -->
+    <record id="rule_reservation_manager" model="ir.rule">
+        <field name="name">Encargado: todas las reservas</field>
+        <field name="model_id" ref="model_game_reservation"/>
+        <field name="groups" eval="[(4, ref('group_game_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_line_manager" model="ir.rule">
+        <field name="name">Encargado: todas las líneas</field>
+        <field name="model_id" ref="model_game_reservation_line"/>
+        <field name="groups" eval="[(4, ref('group_game_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+</odoo>

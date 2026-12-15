@@ -1,0 +1,7 @@
+id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
+access_reservation_employee,game.reservation.employee,model_game_reservation,game_store.group_game_employee,1,1,1,0
+access_reservation_manager,game.reservation.manager,model_game_reservation,game_store.group_game_manager,1,1,1,1
+access_line_employee,game.reservation.line.employee,model_game_reservation_line,game_store.group_game_employee,1,1,1,1
+access_line_manager,game.reservation.line.manager,model_game_reservation_line,game_store.group_game_manager,1,1,1,1
+access_genre_employee,game.genre.employee,model_game_genre,game_store.group_game_employee,1,0,0,0
+access_genre_manager,game.genre.manager,model_game_genre,game_store.group_game_manager,1,1,1,1

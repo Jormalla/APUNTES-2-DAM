@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    MENÚS: último archivo de data (usa las acciones ya cargadas).
+    Game Store → Catálogo → Productos / Packs · Reservas · Configuración → Géneros
+    groups limita la visibilidad, no el acceso a datos.
+-->
+<odoo>
+
+    <!-- 1. RAÍZ (app) -->
+    <menuitem id="menu_game_root" name="Game Store" sequence="30"
+              groups="game_store.group_game_employee,game_store.group_game_manager"/>
+
+    <!-- 2. SUBMENÚ Catálogo y sus hojas -->
+    <menuitem id="menu_game_catalog" name="Catálogo" parent="menu_game_root" sequence="10"/>
+    <menuitem id="menu_game_products" name="Productos" parent="menu_game_catalog"
+              action="action_game_products" sequence="10"/>
+    <menuitem id="menu_game_bundles" name="Packs" parent="menu_game_catalog"
+              action="action_game_bundles" sequence="20"/>
+
+    <!-- 3. HOJA Reservas -->
+    <menuitem id="menu_game_reservations" name="Reservas" parent="menu_game_root"
+              action="action_game_reservations" sequence="20"/>
+
+    <!-- 4. CONFIGURACIÓN: solo para el encargado -->
+    <menuitem id="menu_game_config" name="Configuración" parent="menu_game_root" sequence="90"
+              groups="game_store.group_game_manager"/>
+    <menuitem id="menu_game_genres" name="Géneros" parent="menu_game_config"
+              action="action_game_genres" sequence="10"/>
+
+</odoo>

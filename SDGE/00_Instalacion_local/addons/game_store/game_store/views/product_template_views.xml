@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    CATÁLOGO: herencia de formulario, dos listas, una búsqueda y dos acciones.
+    Mismo modelo product.template mostrado de dos formas (equivale al Kebab).
+    Orden: formulario heredado → listas → búsqueda → acciones → act_window.view.
+-->
+<odoo>
+
+    <!-- 1. FORMULARIO HEREDADO: pestaña Game Store al final del notebook -->
+    <record id="view_product_template_form_game" model="ir.ui.view">
+        <field name="name">product.template.form.game</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="priority" eval="90"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="Game Store" name="game_store" groups="game_store.group_game_employee">
+                    <group>
+                        <field name="game_kind"/>
+                        <field name="game_genre_ids" widget="many2many_tags"
+                               invisible="game_kind != 'game'"/>
+                    </group>
+                    <!-- Bloque visible solo para packs; componentes obligatorios en el formulario -->
+                    <group string="Composición del pack" invisible="game_kind != 'bundle'">
+                        <field name="game_title_id" required="game_kind == 'bundle'"/>
+                        <field name="game_console_id" required="game_kind == 'bundle'"/>
+                        <field name="game_accessory_id" required="game_kind == 'bundle'"/>
+                        <field name="game_savings" readonly="1"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 2. LISTA PROPIA: Productos (priority alta: no sustituye la lista estándar) -->
+    <record id="view_game_product_list" model="ir.ui.view">
+        <field name="name">product.template.game.products.list</field>
+        <field name="model">product.template</field>
+        <field name="priority" eval="99"/>
+        <field name="arch" type="xml">
+            <list string="Catálogo">
+                <field name="name"/>
+                <field name="game_kind"/>
+                <field name="game_genre_ids" widget="many2many_tags" optional="show"/>
+                <field name="list_price"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- 3. LISTA PROPIA: Packs -->
+    <record id="view_game_bundle_list" model="ir.ui.view">
+        <field name="name">product.template.game.bundles.list</field>
+        <field name="model">product.template</field>
+        <field name="priority" eval="99"/>
+        <field name="arch" type="xml">
+            <list string="Packs">
+                <field name="name"/>
+                <field name="list_price"/>
+                <field name="game_savings"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- 4. BÚSQUEDA compartida por las dos acciones -->
+    <record id="view_game_product_search" model="ir.ui.view">
+        <field name="name">product.template.game.search</field>
+        <field name="model">product.template</field>
+        <field name="priority" eval="99"/>
+        <field name="arch" type="xml">
+            <search string="Catálogo Game Store">
+                <field name="name"/>
+                <field name="game_kind"/>
+                <field name="game_genre_ids"/>
+                <filter name="game" string="Videojuegos" domain="[('game_kind', '=', 'game')]"/>
+                <filter name="console" string="Consolas" domain="[('game_kind', '=', 'console')]"/>
+                <filter name="accessory" string="Accesorios" domain="[('game_kind', '=', 'accessory')]"/>
+                <separator/>
+                <filter name="archived" string="Archivados" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_kind" string="Tipo" context="{'group_by': 'game_kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- 5. ACCIÓN Productos: domain limita registros; context da valores al crear -->
+    <record id="action_game_products" model="ir.actions.act_window">
+        <field name="name">Productos</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('game_kind', 'in', ['game', 'console', 'accessory'])]</field>
+        <field name="context">{'default_game_kind': 'game', 'default_sale_ok': True}</field>
+        <field name="search_view_id" ref="view_game_product_search"/>
+    </record>
+    <!-- AMPLIACIÓN: act_window.view fija qué lista y qué formulario usa la acción -->
+    <record id="action_game_products_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_game_product_list"/>
+        <field name="act_window_id" ref="action_game_products"/>
+    </record>
+    <record id="action_game_products_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="product.product_template_only_form_view"/>
+        <field name="act_window_id" ref="action_game_products"/>
+    </record>
+
+    <!-- 6. ACCIÓN Packs: al pulsar Nuevo el tipo ya es Pack -->
+    <record id="action_game_bundles" model="ir.actions.act_window">
+        <field name="name">Packs</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('game_kind', '=', 'bundle')]</field>
+        <field name="context">{'default_game_kind': 'bundle', 'default_sale_ok': True}</field>
+        <field name="search_view_id" ref="view_game_product_search"/>
+    </record>
+    <record id="action_game_bundles_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_game_bundle_list"/>
+        <field name="act_window_id" ref="action_game_bundles"/>
+    </record>
+    <record id="action_game_bundles_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="product.product_template_only_form_view"/>
+        <field name="act_window_id" ref="action_game_bundles"/>
+    </record>
+
+</odoo>

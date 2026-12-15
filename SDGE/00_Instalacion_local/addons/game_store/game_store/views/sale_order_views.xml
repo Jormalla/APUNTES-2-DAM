@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VENTAS: vínculo a la reserva justo detrás del cliente, solo lectura y oculto si vacío. -->
+<odoo>
+
+    <record id="view_sale_order_form_game" model="ir.ui.view">
+        <field name="name">sale.order.form.game</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//field[@name='partner_id']" position="after">
+                <field name="game_reservation_id" readonly="1" invisible="not game_reservation_id"
+                       groups="game_store.group_game_employee"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

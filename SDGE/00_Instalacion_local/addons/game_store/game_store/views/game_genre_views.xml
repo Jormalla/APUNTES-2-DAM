@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GÉNEROS: maestro sencillo con lista editable y acción (Configuración → Géneros). -->
+<odoo>
+
+    <!-- 1. LISTA editable en línea: no hace falta formulario -->
+    <record id="view_game_genre_list" model="ir.ui.view">
+        <field name="name">game.genre.list</field>
+        <field name="model">game.genre</field>
+        <field name="arch" type="xml">
+            <list string="Géneros" editable="bottom">
+                <field name="name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- 2. ACCIÓN -->
+    <record id="action_game_genres" model="ir.actions.act_window">
+        <field name="name">Géneros</field>
+        <field name="res_model">game.genre</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>

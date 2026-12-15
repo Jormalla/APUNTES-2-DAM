@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    RESERVAS: lista, formulario, búsqueda, acción de ventana y acción de servidor.
+    invisible/readonly son de interfaz; las transiciones se comprueban también en Python.
+-->
+<odoo>
+
+    <!-- 1. LISTA ordenada por recogida, estado con colores -->
+    <record id="view_game_reservation_list" model="ir.ui.view">
+        <field name="name">game.reservation.list</field>
+        <field name="model">game.reservation</field>
+        <field name="arch" type="xml">
+            <list string="Reservas" default_order="pickup_date asc">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="pickup_date"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'preparing'"
+                       decoration-success="state in ('ready', 'delivered')"
+                       decoration-danger="state == 'cancelled'"/>
+                <field name="create_uid"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- 2. FORMULARIO -->
+    <record id="view_game_reservation_form" model="ir.ui.view">
+        <field name="name">game.reservation.form</field>
+        <field name="model">game.reservation</field>
+        <field name="arch" type="xml">
+            <form string="Reserva">
+                <!-- Cabecera: botones (name = método Python) + statusbar -->
+                <header>
+                    <button name="action_start_preparation" type="object" string="Empezar preparación"
+                            class="oe_highlight" invisible="state != 'pending'"/>
+                    <button name="action_mark_ready" type="object" string="Marcar como lista"
+                            class="oe_highlight" invisible="state != 'preparing'"/>
+                    <button name="action_deliver" type="object" string="Entregar"
+                            class="oe_highlight" invisible="state != 'ready'"/>
+                    <button name="action_cancel" type="object" string="Cancelar"
+                            invisible="state not in ('pending', 'preparing')"/>
+                    <!-- Solo si está pendiente, tiene líneas y no tiene presupuesto -->
+                    <button name="action_create_quotation" type="object" string="Crear presupuesto"
+                            invisible="state != 'pending' or sale_order_ids or not line_ids"/>
+                    <field name="state" widget="statusbar" readonly="1"
+                           statusbar_visible="pending,preparing,ready,delivered,cancelled"/>
+                </header>
+                <!-- Hoja: datos en 2 columnas + pestañas -->
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Referencia de la reserva"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="state != 'pending'"/>
+                        </group>
+                        <group>
+                            <field name="pickup_date" readonly="state != 'pending'"/>
+                            <field name="create_uid" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <!-- Pestaña 1: líneas editables en tabla + total al pie -->
+                        <page string="Artículos" name="articles">
+                            <field name="line_ids" readonly="state != 'pending'">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_price"/>
+                                    <field name="subtotal" readonly="1"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="amount_total" readonly="1"/>
+                            </group>
+                        </page>
+                        <!-- Pestaña 2 -->
+                        <page string="Observaciones" name="notes">
+                            <field name="notes" nolabel="1"/>
+                        </page>
+                        <!-- Pestaña 3: presupuestos, solo consulta -->
+                        <page string="Ventas" name="sales">
+                            <field name="sale_order_ids" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="name"/>
+                                    <field name="date_order"/>
+                                    <field name="state"/>
+                                    <field name="amount_total"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- 3. BÚSQUEDA -->
+    <record id="view_game_reservation_search" model="ir.ui.view">
+        <field name="name">game.reservation.search</field>
+        <field name="model">game.reservation</field>
+        <field name="arch" type="xml">
+            <search string="Buscar reservas">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="create_uid"/>
+                <filter name="pending" string="Pendientes" domain="[('state', '=', 'pending')]"/>
+                <filter name="preparing" string="En preparación" domain="[('state', '=', 'preparing')]"/>
+                <filter name="ready" string="Listas" domain="[('state', '=', 'ready')]"/>
+                <filter name="delivered" string="Entregadas" domain="[('state', '=', 'delivered')]"/>
+                <filter name="cancelled" string="Canceladas" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <!-- uid = usuario conectado (en búsquedas, sin comillas) -->
+                <filter name="my_reservations" string="Mis reservas" domain="[('create_uid', '=', uid)]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_state" string="Estado" context="{'group_by': 'state'}"/>
+                    <filter name="group_partner" string="Cliente" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_creator" string="Creador" context="{'group_by': 'create_uid'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- 4. ACCIÓN DE VENTANA (la usa el menú). Abre con el filtro Pendientes marcado. -->
+    <record id="action_game_reservations" model="ir.actions.act_window">
+        <field name="name">Reservas</field>
+        <field name="res_model">game.reservation</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_game_reservation_search"/>
+        <field name="context">{'search_default_pending': 1}</field>
+    </record>
+
+    <!-- 5. ACCIÓN DE SERVIDOR: menú Acciones de la lista, reutiliza el método del botón -->
+    <record id="action_game_mark_ready" model="ir.actions.server">
+        <field name="name">Marcar como listas</field>
+        <field name="model_id" ref="model_game_reservation"/>
+        <field name="binding_model_id" ref="model_game_reservation"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_mark_ready()</field>
+    </record>
+
+</odoo>
